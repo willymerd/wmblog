@@ -1,0 +1,171 @@
+---
+export interface Props {
+  src?: string;
+  title?: string;
+  artist?: string;
+  embedUrl?: string; // For Spotify/YouTube embeds
+  type?: 'audio' | 'spotify' | 'youtube';
+  class?: string;
+}
+
+const { 
+  src, 
+  title, 
+  artist, 
+  embedUrl, 
+  type = 'audio', 
+  class: className = '' 
+} = Astro.props;
+
+// Extract Spotify track ID from URL
+const getSpotifyEmbedUrl = (url: string) => {
+  const trackMatch = url.match(/track\/([a-zA-Z0-9]+)/);
+  if (trackMatch) {
+    return `https://open.spotify.com/embed/track/${trackMatch[1]}`;
+  }
+  return url;
+};
+
+// Extract YouTube video ID from URL
+const getYouTubeEmbedUrl = (url: string) => {
+  const videoMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/);
+  if (videoMatch) {
+    return `https://www.youtube.com/embed/${videoMatch[1]}`;
+  }
+  return url;
+};
+
+let finalEmbedUrl = embedUrl;
+if (type === 'spotify' && embedUrl) {
+  finalEmbedUrl = getSpotifyEmbedUrl(embedUrl);
+} else if (type === 'youtube' && embedUrl) {
+  finalEmbedUrl = getYouTubeEmbedUrl(embedUrl);
+}
+---
+
+<div class={`audio-player ${className}`}>
+  {type === 'audio' && src && (
+    <div class="custom-audio-player">
+      {(title || artist) && (
+        <div class="audio-info">
+          {title && <h4 class="audio-title">{title}</h4>}
+          {artist && <p class="audio-artist">{artist}</p>}
+        </div>
+      )}
+      <audio controls class="audio-element">
+        <source src={src} type="audio/mpeg" />
+        <source src={src} type="audio/wav" />
+        <source src={src} type="audio/ogg" />
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+  )}
+
+  {type === 'spotify' && finalEmbedUrl && (
+    <div class="spotify-embed">
+      <iframe
+        src={finalEmbedUrl}
+        width="100%"
+        height="152"
+        frameborder="0"
+        allowtransparency="true"
+        allow="encrypted-media"
+        loading="lazy"
+      ></iframe>
+    </div>
+  )}
+
+  {type === 'youtube' && finalEmbedUrl && (
+    <div class="youtube-embed">
+      <iframe
+        src={finalEmbedUrl}
+        width="100%"
+        height="315"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        loading="lazy"
+      ></iframe>
+    </div>
+  )}
+</div>
+
+<style>
+  .audio-player {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .custom-audio-player {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+
+  .audio-info {
+    margin-bottom: 0.75rem;
+  }
+
+  .audio-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    margin: 0 0 0.25rem 0;
+  }
+
+  .audio-artist {
+    font-size: 0.875rem;
+    color: hsl(var(--muted-foreground));
+    margin: 0;
+  }
+
+  .audio-element {
+    width: 100%;
+    height: 40px;
+  }
+
+  .spotify-embed,
+  .youtube-embed {
+    width: 100%;
+    margin: 1rem 0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+  }
+
+  .spotify-embed iframe,
+  .youtube-embed iframe {
+    display: block;
+    border-radius: 0.5rem;
+  }
+
+  .youtube-embed {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    height: 0;
+  }
+
+  .youtube-embed iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .custom-audio-player {
+      padding: 0.75rem;
+    }
+    
+    .audio-title {
+      font-size: 0.875rem;
+    }
+    
+    .audio-artist {
+      font-size: 0.75rem;
+    }
+  }
+</style>

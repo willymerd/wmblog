@@ -1,0 +1,315 @@
+---
+export interface Props {
+  block: {
+    _type: 'audioBlock';
+    _key: string;
+    mediaType: 'audio' | 'spotify' | 'youtube' | 'soundcloud';
+    title?: string;
+    artist?: string;
+    audioFile?: {
+      asset: {
+        _id: string;
+        url: string;
+      };
+    };
+    embedUrl?: string;
+    duration?: string;
+    description?: string;
+    autoplay?: boolean;
+    showControls?: boolean;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  mediaType, 
+  title, 
+  artist, 
+  audioFile, 
+  embedUrl, 
+  duration, 
+  description, 
+  autoplay = false, 
+  showControls = true 
+} = block;
+
+// Helper function to extract Spotify track ID from URL
+function getSpotifyEmbedUrl(url: string): string {
+  const trackMatch = url.match(/track\/([a-zA-Z0-9]+)/);
+  if (trackMatch) {
+    return `https://open.spotify.com/embed/track/${trackMatch[1]}`;
+  }
+  return url;
+}
+
+// Helper function to extract YouTube video ID from URL
+function getYouTubeEmbedUrl(url: string): string {
+  const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+  if (videoIdMatch) {
+    return `https://www.youtube.com/embed/${videoIdMatch[1]}`;
+  }
+  return url;
+}
+
+// Helper function to get SoundCloud embed URL
+function getSoundCloudEmbedUrl(url: string): string {
+  // SoundCloud embed URLs need to be generated via their API
+  // For now, we'll use the oEmbed approach or direct URL
+  return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23ff5500&auto_play=${autoplay}&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`;
+}
+
+// Get the appropriate embed URL based on media type
+let embedSrc = '';
+if (embedUrl) {
+  switch (mediaType) {
+    case 'spotify':
+      embedSrc = getSpotifyEmbedUrl(embedUrl);
+      break;
+    case 'youtube':
+      embedSrc = getYouTubeEmbedUrl(embedUrl);
+      break;
+    case 'soundcloud':
+      embedSrc = getSoundCloudEmbedUrl(embedUrl);
+      break;
+  }
+}
+
+// Media type icons and colors
+const mediaConfig = {
+  audio: { icon: '🎵', color: 'bg-purple-100 dark:bg-purple-900', borderColor: 'border-purple-200 dark:border-purple-700' },
+  spotify: { icon: '🎧', color: 'bg-green-100 dark:bg-green-900', borderColor: 'border-green-200 dark:border-green-700' },
+  youtube: { icon: '📺', color: 'bg-red-100 dark:bg-red-900', borderColor: 'border-red-200 dark:border-red-700' },
+  soundcloud: { icon: '🔊', color: 'bg-orange-100 dark:bg-orange-900', borderColor: 'border-orange-200 dark:border-orange-700' },
+};
+
+const config = mediaConfig[mediaType];
+---
+
+<div class={`audio-block my-6 rounded-lg border ${config.borderColor} ${config.color} overflow-hidden`}>
+  <!-- Header with title and metadata -->
+  {(title || artist || duration) && (
+    <div class="audio-header p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-start justify-between">
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">{config.icon}</div>
+          <div class="flex-1">
+            {title && (
+              <h3 class="font-semibold text-lg text-gray-900 dark:text-gray-100 leading-tight">
+                {title}
+              </h3>
+            )}
+            {artist && (
+              <p class="text-gray-600 dark:text-gray-400 mt-1">
+                by {artist}
+              </p>
+            )}
+          </div>
+        </div>
+        {duration && (
+          <div class="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 px-2 py-1 rounded">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            {duration}
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+
+  <!-- Media Player -->
+  <div class="audio-player">
+    {mediaType === 'audio' && audioFile?.asset?.url && (
+      <div class="p-4">
+        <audio 
+          controls={showControls}
+          autoplay={autoplay}
+          class="w-full"
+          preload="metadata"
+        >
+          <source src={audioFile.asset.url} type="audio/mpeg">
+          <source src={audioFile.asset.url} type="audio/wav">
+          <source src={audioFile.asset.url} type="audio/ogg">
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+    )}
+
+    {mediaType === 'spotify' && embedSrc && (
+      <div class="spotify-embed">
+        <iframe
+          src={embedSrc}
+          width="100%"
+          height="352"
+          frameborder="0"
+          allowtransparency="true"
+          allow="encrypted-media"
+          loading="lazy"
+          title={title ? `Spotify: ${title}` : 'Spotify Player'}
+        ></iframe>
+      </div>
+    )}
+
+    {mediaType === 'youtube' && embedSrc && (
+      <div class="youtube-embed aspect-video">
+        <iframe
+          src={embedSrc}
+          width="100%"
+          height="100%"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+          title={title ? `YouTube: ${title}` : 'YouTube Video'}
+        ></iframe>
+      </div>
+    )}
+
+    {mediaType === 'soundcloud' && embedSrc && (
+      <div class="soundcloud-embed">
+        <iframe
+          src={embedSrc}
+          width="100%"
+          height="166"
+          frameborder="0"
+          allow="autoplay"
+          loading="lazy"
+          title={title ? `SoundCloud: ${title}` : 'SoundCloud Player'}
+        ></iframe>
+      </div>
+    )}
+  </div>
+
+  <!-- Description -->
+  {description && (
+    <div class="audio-description p-4 border-t border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
+      <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+        {description}
+      </p>
+    </div>
+  )}
+
+  <!-- External Link -->
+  {embedUrl && mediaType !== 'audio' && (
+    <div class="audio-footer p-3 border-t border-gray-200 dark:border-gray-700 bg-white/30 dark:bg-gray-800/30">
+      <a 
+        href={embedUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+        </svg>
+        Open in {mediaType.charAt(0).toUpperCase() + mediaType.slice(1)}
+      </a>
+    </div>
+  )}
+</div>
+
+<style>
+  .audio-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .youtube-embed {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  }
+  
+  .youtube-embed iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .spotify-embed iframe,
+  .soundcloud-embed iframe {
+    display: block;
+    border: none;
+  }
+  
+  /* Custom audio player styling */
+  audio {
+    outline: none;
+  }
+  
+  audio::-webkit-media-controls-panel {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .audio-header {
+      padding: 1rem 0.75rem;
+    }
+    
+    .audio-header .flex {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    
+    .audio-player {
+      padding: 0.75rem;
+    }
+    
+    .spotify-embed iframe {
+      height: 232px; /* Compact Spotify player on mobile */
+    }
+  }
+  
+  /* Dark mode enhancements */
+  .dark .audio-block {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Loading states */
+  .audio-player iframe {
+    transition: opacity 0.3s ease;
+  }
+  
+  .audio-player iframe[src=""] {
+    opacity: 0.5;
+  }
+  
+  /* Accessibility improvements */
+  .audio-block:focus-within {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+  
+  /* Error states */
+  .audio-error {
+    padding: 1rem;
+    text-align: center;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 0.5rem;
+  }
+</style>
+
+<script>
+  // Handle iframe loading errors
+  document.addEventListener('DOMContentLoaded', () => {
+    const iframes = document.querySelectorAll('.audio-player iframe');
+    
+    iframes.forEach(iframe => {
+      iframe.addEventListener('error', () => {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'audio-error';
+        errorDiv.innerHTML = `
+          <p>Unable to load media player.</p>
+          <p class="text-sm mt-1">Please check the URL or try opening it directly.</p>
+        `;
+        
+        if (iframe.parentNode) {
+          iframe.parentNode.replaceChild(errorDiv, iframe);
+        }
+      });
+    });
+  });
+</script>

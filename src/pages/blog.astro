@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPosts } from "../utils/sanity";
+import { urlFor } from "../utils/image";
+import { formatDate } from "../utils";
+
+const posts = await getPosts();
+---
+
+<BaseLayout 
+  title="Blog - SaaS Blog CMS"
+  description="Explore our latest articles and insights about modern web development, content management, and SaaS solutions."
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- Header -->
+    <div class="text-center mb-16">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+        Blog
+      </h1>
+      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+        Explore our latest articles and insights about modern web development, content management, and SaaS solutions.
+      </p>
+    </div>
+
+    <!-- Blog Posts Grid -->
+    {posts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {posts.map((post) => (
+          <article class="group bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden">
+            <a href={`/post/${post.slug.current}`} class="block">
+              {post.mainImage ? (
+                <div class="aspect-video overflow-hidden">
+                  <img
+                    src={urlFor(post.mainImage).width(600).height(400).url()}
+                    alt={post.mainImage.alt || post.title || 'Blog post image'}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              ) : (
+                <div class="aspect-video bg-gradient-to-br from-blue-500 to-purple-600" />
+              )}
+              
+              <div class="p-6">
+                <time class="text-sm text-gray-500 dark:text-gray-400">
+                  {formatDate(post._createdAt)}
+                </time>
+                
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mt-2 mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  {post.title}
+                </h2>
+                
+                {post.excerpt && (
+                  <p class="text-gray-600 dark:text-gray-300 line-clamp-3">
+                    {post.excerpt}
+                  </p>
+                )}
+                
+                <div class="mt-4 flex items-center text-blue-600 dark:text-blue-400 font-semibold">
+                  Read more
+                  <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
+          <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          No posts yet
+        </h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-8">
+          Check back soon for new content, or create your first post in Sanity Studio.
+        </p>
+        <a 
+          href="/"
+          class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+        >
+          ← Back to Home
+        </a>
+      </div>
+    )}
+  </div>
+</BaseLayout>

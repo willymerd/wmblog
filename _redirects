@@ -1,0 +1,37 @@
+# Cloudflare Pages Redirects Configuration
+# https://developers.cloudflare.com/pages/configuration/redirects/
+
+# Redirect old blog URLs
+/old-blog /blog 301
+/posts /blog 301
+/articles /blog 301
+
+# Redirect old post URLs (if migrating from another system)
+/post/* /blog/:splat 301
+/article/* /blog/:splat 301
+
+# Redirect www to non-www (or vice versa)
+# https://www.example.com/* https://example.com/:splat 301
+
+# Redirect HTTP to HTTPS (handled automatically by Cloudflare)
+
+# Redirect trailing slashes (optional)
+# /*/ /:splat 301
+
+# API redirects (if needed)
+# /api/v1/* /api/:splat 301
+
+# Legacy admin redirects
+/admin /studio 301
+/cms /studio 301
+
+# Social media redirects (if you have social profiles)
+/twitter https://twitter.com/yourusername 302
+/github https://github.com/yourusername 302
+/linkedin https://linkedin.com/in/yourusername 302
+
+# Temporary maintenance page (uncomment if needed)
+# /* /maintenance.html 503
+
+# 404 fallback for SPA behavior (if needed)
+# /* /404.html 404

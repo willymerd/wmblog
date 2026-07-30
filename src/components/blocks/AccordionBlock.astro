@@ -1,0 +1,395 @@
+---
+import { PortableText } from 'astro-portabletext';
+
+export interface Props {
+  block: {
+    _type: 'accordionBlock';
+    _key: string;
+    items: {
+      question: string;
+      answer: any[];
+      defaultOpen?: boolean;
+      icon?: string;
+    }[];
+    allowMultiple?: boolean;
+    style?: 'default' | 'bordered' | 'separated' | 'flush';
+    iconPosition?: 'left' | 'right';
+    animationDuration?: number;
+    searchable?: boolean;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  items, 
+  allowMultiple = false, 
+  style = 'default', 
+  iconPosition = 'right',
+  animationDuration = 300,
+  searchable = false 
+} = block;
+
+// Generate unique ID for this accordion instance
+const accordionId = `accordion-${Math.random().toString(36).substring(2, 9)}`;
+
+// Style classes for different accordion styles
+const accordionStyleClasses = {
+  default: {
+    container: 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden',
+    item: 'border-b border-gray-200 dark:border-gray-700 last:border-b-0',
+    header: 'w-full px-4 py-4 text-left bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200',
+    content: 'px-4 pb-4 bg-white dark:bg-gray-800',
+  },
+  bordered: {
+    container: 'space-y-2',
+    item: 'border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden',
+    header: 'w-full px-4 py-4 text-left bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200',
+    content: 'px-4 pb-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700',
+  },
+  separated: {
+    container: 'space-y-4',
+    item: 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm',
+    header: 'w-full px-4 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 rounded-lg',
+    content: 'px-4 pb-4',
+  },
+  flush: {
+    container: 'divide-y divide-gray-200 dark:divide-gray-700',
+    item: '',
+    header: 'w-full py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200',
+    content: 'pb-4',
+  },
+};
+
+const styleConfig = accordionStyleClasses[style];
+---
+
+<div 
+  class={`accordion-block my-6 ${styleConfig.container}`}
+  data-accordion-id={accordionId}
+  data-allow-multiple={allowMultiple}
+  data-animation-duration={animationDuration}
+>
+  <!-- Search Box -->
+  {searchable && (
+    <div class="accordion-search mb-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+      <div class="relative">
+        <input
+          type="text"
+          placeholder="Search questions..."
+          class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          data-search-input
+        />
+        <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+  )}
+
+  <!-- Accordion Items -->
+  {items.map((item, index) => (
+    <div 
+      class={`accordion-item ${styleConfig.item}`}
+      data-item-index={index}
+      data-default-open={item.defaultOpen}
+    >
+      <!-- Accordion Header -->
+      <button
+        class={`accordion-header ${styleConfig.header} ${iconPosition === 'left' ? 'flex-row' : 'flex-row-reverse'} flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset`}
+        aria-expanded={item.defaultOpen ? 'true' : 'false'}
+        aria-controls={`${accordionId}-content-${index}`}
+        id={`${accordionId}-header-${index}`}
+        data-accordion-trigger
+      >
+        <span class="flex items-center gap-3 flex-1 text-left">
+          {item.icon && (
+            <span class="text-lg">{item.icon}</span>
+          )}
+          <span class="font-medium text-gray-900 dark:text-gray-100">
+            {item.question}
+          </span>
+        </span>
+        
+        <!-- Expand/Collapse Icon -->
+        <svg 
+          class={`accordion-icon w-5 h-5 text-gray-500 dark:text-gray-400 transition-transform duration-${animationDuration} ${item.defaultOpen ? 'rotate-180' : ''}`}
+          fill="none" 
+          stroke="currentColor" 
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+
+      <!-- Accordion Content -->
+      <div
+        class={`accordion-content ${item.defaultOpen ? 'block' : 'hidden'}`}
+        id={`${accordionId}-content-${index}`}
+        aria-labelledby={`${accordionId}-header-${index}`}
+        role="region"
+      >
+        <div class={`${styleConfig.content} prose dark:prose-invert max-w-none`}>
+          <PortableText value={item.answer} />
+        </div>
+      </div>
+    </div>
+  ))}
+
+  <!-- No Results Message (for search) -->
+  {searchable && (
+    <div class="no-results hidden p-8 text-center text-gray-500 dark:text-gray-400">
+      <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0118 12a8 8 0 01-8 8 8 8 0 01-8-8 8 8 0 018-8 7.962 7.962 0 015.291 2z"></path>
+      </svg>
+      <p class="font-medium">No matching questions found</p>
+      <p class="text-sm mt-1">Try adjusting your search terms</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .accordion-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .accordion-header {
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .accordion-content {
+    overflow: hidden;
+  }
+  
+  .accordion-content.expanding {
+    animation: expand var(--animation-duration, 300ms) ease-out;
+  }
+  
+  .accordion-content.collapsing {
+    animation: collapse var(--animation-duration, 300ms) ease-out;
+  }
+  
+  @keyframes expand {
+    from {
+      max-height: 0;
+      opacity: 0;
+    }
+    to {
+      max-height: 1000px;
+      opacity: 1;
+    }
+  }
+  
+  @keyframes collapse {
+    from {
+      max-height: 1000px;
+      opacity: 1;
+    }
+    to {
+      max-height: 0;
+      opacity: 0;
+    }
+  }
+  
+  /* Prose styling for accordion content */
+  .accordion-content .prose {
+    color: inherit;
+  }
+  
+  .accordion-content .prose h4,
+  .accordion-content .prose h5 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .accordion-content .prose p {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .accordion-content .prose ul,
+  .accordion-content .prose ol {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .accordion-content .prose img {
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* Search highlighting */
+  .search-highlight {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.25rem;
+  }
+  
+  .dark .search-highlight {
+    background-color: #451a03;
+    color: #fbbf24;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .accordion-header {
+      padding: 1rem 0.75rem;
+    }
+    
+    .accordion-content > div {
+      padding: 0.75rem;
+    }
+    
+    .accordion-search {
+      padding: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  // Accordion functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const accordions = document.querySelectorAll('[data-accordion-id]');
+    
+    accordions.forEach(accordion => {
+      const allowMultiple = accordion.getAttribute('data-allow-multiple') === 'true';
+      const animationDuration = parseInt(accordion.getAttribute('data-animation-duration') || '300');
+      const searchInput = accordion.querySelector('[data-search-input]') as HTMLInputElement;
+      const items = accordion.querySelectorAll('.accordion-item');
+      const noResults = accordion.querySelector('.no-results');
+      
+      // Set CSS custom property for animation duration
+      accordion.style.setProperty('--animation-duration', `${animationDuration}ms`);
+      
+      // Initialize default open items
+      items.forEach(item => {
+        const defaultOpen = item.getAttribute('data-default-open') === 'true';
+        if (defaultOpen) {
+          const content = item.querySelector('.accordion-content');
+          const icon = item.querySelector('.accordion-icon');
+          const trigger = item.querySelector('[data-accordion-trigger]');
+          
+          if (content && icon && trigger) {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+            icon.classList.add('rotate-180');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        }
+      });
+      
+      // Click handlers for accordion triggers
+      const triggers = accordion.querySelectorAll('[data-accordion-trigger]');
+      triggers.forEach((trigger, index) => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.accordion-item');
+          const content = item?.querySelector('.accordion-content');
+          const icon = item?.querySelector('.accordion-icon');
+          
+          if (!content || !icon) return;
+          
+          const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+          
+          // Close other items if allowMultiple is false
+          if (!allowMultiple && !isOpen) {
+            triggers.forEach((otherTrigger, otherIndex) => {
+              if (otherIndex !== index) {
+                const otherItem = otherTrigger.closest('.accordion-item');
+                const otherContent = otherItem?.querySelector('.accordion-content');
+                const otherIcon = otherItem?.querySelector('.accordion-icon');
+                
+                if (otherContent && otherIcon) {
+                  otherContent.classList.add('hidden');
+                  otherContent.classList.remove('block');
+                  otherIcon.classList.remove('rotate-180');
+                  otherTrigger.setAttribute('aria-expanded', 'false');
+                }
+              }
+            });
+          }
+          
+          // Toggle current item
+          if (isOpen) {
+            content.classList.add('hidden');
+            content.classList.remove('block');
+            icon.classList.remove('rotate-180');
+            trigger.setAttribute('aria-expanded', 'false');
+          } else {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+            icon.classList.add('rotate-180');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+      
+      // Search functionality
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = (e.target as HTMLInputElement).value.toLowerCase().trim();
+          let visibleCount = 0;
+          
+          items.forEach(item => {
+            const question = item.querySelector('.accordion-header span:last-child')?.textContent?.toLowerCase() || '';
+            const answer = item.querySelector('.accordion-content')?.textContent?.toLowerCase() || '';
+            
+            const matches = question.includes(query) || answer.includes(query);
+            
+            if (matches || query === '') {
+              item.classList.remove('hidden');
+              visibleCount++;
+              
+              // Highlight search terms
+              if (query !== '') {
+                highlightSearchTerms(item, query);
+              } else {
+                removeHighlights(item);
+              }
+            } else {
+              item.classList.add('hidden');
+            }
+          });
+          
+          // Show/hide no results message
+          if (noResults) {
+            if (visibleCount === 0 && query !== '') {
+              noResults.classList.remove('hidden');
+            } else {
+              noResults.classList.add('hidden');
+            }
+          }
+        });
+      }
+      
+      // Helper function to highlight search terms
+      function highlightSearchTerms(item: Element, query: string) {
+        const questionElement = item.querySelector('.accordion-header span:last-child');
+        if (questionElement) {
+          const originalText = questionElement.getAttribute('data-original-text') || questionElement.textContent || '';
+          if (!questionElement.getAttribute('data-original-text')) {
+            questionElement.setAttribute('data-original-text', originalText);
+          }
+          
+          const highlightedText = originalText.replace(
+            new RegExp(`(${query})`, 'gi'),
+            '<span class="search-highlight">$1</span>'
+          );
+          questionElement.innerHTML = highlightedText;
+        }
+      }
+      
+      // Helper function to remove highlights
+      function removeHighlights(item: Element) {
+        const questionElement = item.querySelector('.accordion-header span:last-child');
+        if (questionElement) {
+          const originalText = questionElement.getAttribute('data-original-text');
+          if (originalText) {
+            questionElement.textContent = originalText;
+          }
+        }
+      }
+    });
+  });
+</script>

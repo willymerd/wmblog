@@ -1,0 +1,354 @@
+---
+export interface Props {
+  block: {
+    _type: 'comparisonBlock';
+    _key: string;
+    title?: string;
+    beforeImage: {
+      asset: {
+        _id: string;
+        url: string;
+      };
+    };
+    afterImage: {
+      asset: {
+        _id: string;
+        url: string;
+      };
+    };
+    beforeLabel?: string;
+    afterLabel?: string;
+    beforeDescription?: string;
+    afterDescription?: string;
+    comparisonType?: 'slider' | 'sideBySide' | 'overlay';
+    sliderPosition?: number;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  title,
+  beforeImage,
+  afterImage,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  beforeDescription,
+  afterDescription,
+  comparisonType = 'slider',
+  sliderPosition = 50
+} = block;
+
+// Generate unique ID for this comparison instance
+const comparisonId = `comparison-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+<div 
+  class="comparison-block my-6"
+  data-comparison-id={comparisonId}
+  data-type={comparisonType}
+>
+  <!-- Title -->
+  {title && (
+    <div class="comparison-header mb-4">
+      <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+        {title}
+      </h3>
+    </div>
+  )}
+
+  <!-- Slider Comparison -->
+  {comparisonType === 'slider' && (
+    <div class="comparison-slider relative overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+      <!-- Before Image (Background) -->
+      <img
+        src={beforeImage.asset.url}
+        alt={beforeLabel}
+        class="w-full h-auto block"
+        loading="lazy"
+      />
+      
+      <!-- After Image (Overlay) -->
+      <div 
+        class="comparison-overlay absolute top-0 left-0 h-full overflow-hidden"
+        style={`width: ${sliderPosition}%;`}
+      >
+        <img
+          src={afterImage.asset.url}
+          alt={afterLabel}
+          class="w-full h-full object-cover"
+          style="width: calc(100vw); max-width: none;"
+          loading="lazy"
+        />
+      </div>
+      
+      <!-- Slider Handle -->
+      <div 
+        class="comparison-handle absolute top-0 h-full w-1 bg-white shadow-lg cursor-ew-resize flex items-center justify-center"
+        style={`left: ${sliderPosition}%;`}
+      >
+        <div class="handle-circle w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center">
+          <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"></path>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Labels -->
+      <div class="comparison-labels absolute top-4 left-4 right-4 flex justify-between pointer-events-none">
+        <span class="bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium">
+          {beforeLabel}
+        </span>
+        <span class="bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium">
+          {afterLabel}
+        </span>
+      </div>
+    </div>
+  )}
+
+  <!-- Side by Side Comparison -->
+  {comparisonType === 'sideBySide' && (
+    <div class="comparison-side-by-side grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Before -->
+      <div class="comparison-item">
+        <div class="relative overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+          <img
+            src={beforeImage.asset.url}
+            alt={beforeLabel}
+            class="w-full h-auto"
+            loading="lazy"
+          />
+          <div class="absolute top-4 left-4">
+            <span class="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+              {beforeLabel}
+            </span>
+          </div>
+        </div>
+        {beforeDescription && (
+          <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
+            {beforeDescription}
+          </p>
+        )}
+      </div>
+      
+      <!-- After -->
+      <div class="comparison-item">
+        <div class="relative overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+          <img
+            src={afterImage.asset.url}
+            alt={afterLabel}
+            class="w-full h-auto"
+            loading="lazy"
+          />
+          <div class="absolute top-4 left-4">
+            <span class="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+              {afterLabel}
+            </span>
+          </div>
+        </div>
+        {afterDescription && (
+          <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
+            {afterDescription}
+          </p>
+        )}
+      </div>
+    </div>
+  )}
+
+  <!-- Overlay Comparison -->
+  {comparisonType === 'overlay' && (
+    <div class="comparison-overlay-type relative">
+      <div class="comparison-container relative overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+        <!-- Before Image -->
+        <img
+          src={beforeImage.asset.url}
+          alt={beforeLabel}
+          class="w-full h-auto block"
+          loading="lazy"
+        />
+        
+        <!-- After Image (Initially Hidden) -->
+        <img
+          src={afterImage.asset.url}
+          alt={afterLabel}
+          class="comparison-after-overlay absolute top-0 left-0 w-full h-full object-cover opacity-0 transition-opacity duration-300"
+          loading="lazy"
+        />
+        
+        <!-- Toggle Button -->
+        <button 
+          class="comparison-toggle absolute bottom-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-4 py-2 rounded-full font-medium shadow-lg transition-colors"
+          data-toggle
+        >
+          Show {afterLabel}
+        </button>
+        
+        <!-- Labels -->
+        <div class="comparison-labels absolute top-4 left-4">
+          <span class="comparison-current-label bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium">
+            {beforeLabel}
+          </span>
+        </div>
+      </div>
+      
+      <!-- Descriptions -->
+      {(beforeDescription || afterDescription) && (
+        <div class="comparison-descriptions mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 class="font-medium text-gray-900 dark:text-gray-100 mb-2">{beforeLabel}</h4>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">{beforeDescription}</p>
+          </div>
+          <div>
+            <h4 class="font-medium text-gray-900 dark:text-gray-100 mb-2">{afterLabel}</h4>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">{afterDescription}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )}
+</div>
+
+<style>
+  .comparison-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .comparison-slider {
+    position: relative;
+    user-select: none;
+  }
+  
+  .comparison-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  
+  .comparison-handle {
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  
+  .handle-circle {
+    transform: translateX(-50%);
+  }
+  
+  .comparison-handle:hover .handle-circle {
+    transform: translateX(-50%) scale(1.1);
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .comparison-labels {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .comparison-toggle {
+      bottom: 2rem;
+      right: 2rem;
+      left: 2rem;
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  // Comparison functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const comparisons = document.querySelectorAll('[data-comparison-id]');
+    
+    comparisons.forEach(comparison => {
+      const type = comparison.getAttribute('data-type');
+      
+      if (type === 'slider') {
+        initSliderComparison(comparison);
+      } else if (type === 'overlay') {
+        initOverlayComparison(comparison);
+      }
+    });
+    
+    function initSliderComparison(comparison: Element) {
+      const handle = comparison.querySelector('.comparison-handle') as HTMLElement;
+      const overlay = comparison.querySelector('.comparison-overlay') as HTMLElement;
+      const container = comparison.querySelector('.comparison-slider') as HTMLElement;
+      
+      if (!handle || !overlay || !container) return;
+      
+      let isDragging = false;
+      
+      function updatePosition(clientX: number) {
+        const rect = container.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+        
+        handle.style.left = `${percentage}%`;
+        overlay.style.width = `${percentage}%`;
+      }
+      
+      // Mouse events
+      handle.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        e.preventDefault();
+      });
+      
+      document.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          updatePosition(e.clientX);
+        }
+      });
+      
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+      
+      // Touch events
+      handle.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        e.preventDefault();
+      });
+      
+      document.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches[0]) {
+          updatePosition(e.touches[0].clientX);
+        }
+      });
+      
+      document.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+      
+      // Click on container to move handle
+      container.addEventListener('click', (e) => {
+        if (e.target !== handle && !handle.contains(e.target as Node)) {
+          updatePosition(e.clientX);
+        }
+      });
+    }
+    
+    function initOverlayComparison(comparison: Element) {
+      const toggle = comparison.querySelector('[data-toggle]') as HTMLButtonElement;
+      const afterImage = comparison.querySelector('.comparison-after-overlay') as HTMLElement;
+      const label = comparison.querySelector('.comparison-current-label') as HTMLElement;
+      
+      if (!toggle || !afterImage || !label) return;
+      
+      let showingAfter = false;
+      
+      toggle.addEventListener('click', () => {
+        showingAfter = !showingAfter;
+        
+        if (showingAfter) {
+          afterImage.style.opacity = '1';
+          toggle.textContent = `Show ${comparison.querySelector('[alt]')?.getAttribute('alt')?.split(' ')[0] || 'Before'}`;
+          label.textContent = toggle.textContent.replace('Show ', '');
+        } else {
+          afterImage.style.opacity = '0';
+          toggle.textContent = `Show ${afterImage.getAttribute('alt') || 'After'}`;
+          label.textContent = comparison.querySelector('img')?.getAttribute('alt') || 'Before';
+        }
+      });
+    }
+  });
+</script>

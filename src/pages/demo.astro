@@ -1,0 +1,484 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import RichBlockRenderer from '../components/blocks/RichBlockRenderer.astro';
+
+// Sample data for all block types
+const demoBlocks = [
+  // Callout Block
+  {
+    _type: 'calloutBlock',
+    _key: 'callout-1',
+    style: 'info',
+    icon: '💡',
+    title: 'Welcome to the Demo!',
+    content: [
+      {
+        _type: 'block',
+        children: [
+          {
+            _type: 'span',
+            text: 'This page showcases all the rich content blocks available in our SaaS Blog CMS. Each block is fully interactive and responsive.'
+          }
+        ]
+      }
+    ],
+    dismissible: false
+  },
+
+  // Code Block
+  {
+    _type: 'codeBlock',
+    _key: 'code-1',
+    language: 'javascript',
+    code: `// Example: Creating a blog post with rich blocks
+const blogPost = {
+  title: "My Awesome Blog Post",
+  content: [
+    {
+      _type: 'calloutBlock',
+      style: 'info',
+      title: 'Pro Tip',
+      content: 'Use rich blocks to make your content more engaging!'
+    },
+    {
+      _type: 'codeBlock',
+      language: 'javascript',
+      code: 'console.log("Hello, World!");'
+    }
+  ]
+};
+
+console.log("Blog post created:", blogPost);`,
+    filename: 'blog-example.js',
+    showLineNumbers: true,
+    allowCopy: true,
+    caption: 'Example of creating a blog post with rich content blocks'
+  },
+
+  // Chart Block - Simplified
+  {
+    _type: 'chartBlock',
+    _key: 'chart-1',
+    title: 'Monthly Views',
+    chartType: 'line',
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [
+      {
+        label: 'Views',
+        data: [1200, 1900, 3000, 5000, 2000, 3000],
+        backgroundColor: '#3B82F6',
+        borderColor: '#3B82F6'
+      }
+    ],
+    description: 'Blog engagement over 6 months.'
+  },
+
+  // Tabs Block
+  {
+    _type: 'tabsBlock',
+    _key: 'tabs-1',
+    tabs: [
+      {
+        label: 'Features',
+        icon: '⭐',
+        content: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Our SaaS Blog CMS comes packed with powerful features:'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            listItem: 'bullet',
+            children: [
+              { _type: 'span', text: 'Rich content blocks for engaging posts' }
+            ]
+          },
+          {
+            _type: 'block',
+            listItem: 'bullet',
+            children: [
+              { _type: 'span', text: 'Responsive design that works on all devices' }
+            ]
+          },
+          {
+            _type: 'block',
+            listItem: 'bullet',
+            children: [
+              { _type: 'span', text: 'Dark mode support with system preference detection' }
+            ]
+          }
+        ]
+      },
+      {
+        label: 'Pricing',
+        icon: '💰',
+        content: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Choose the plan that works best for you:'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '• Starter: $9/month - Perfect for personal blogs'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '• Pro: $29/month - Great for businesses'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '• Enterprise: Custom pricing - For large organizations'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        label: 'Support',
+        icon: '🎧',
+        content: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'We provide comprehensive support to help you succeed:'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '📚 Detailed documentation and tutorials'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '💬 24/7 chat support for Pro and Enterprise plans'
+              }
+            ]
+          },
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: '🎥 Video tutorials and webinars'
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    defaultTab: 1,
+    style: 'default',
+    orientation: 'horizontal',
+    allowKeyboardNavigation: true
+  },
+
+  // Accordion Block
+  {
+    _type: 'accordionBlock',
+    _key: 'accordion-1',
+    items: [
+      {
+        question: 'What makes this CMS different from others?',
+        answer: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Our CMS focuses on rich content blocks that make your blog posts more engaging and interactive. Unlike traditional CMSs, we provide pre-built components for charts, galleries, timelines, and more.'
+              }
+            ]
+          }
+        ],
+        defaultOpen: true,
+        icon: '❓'
+      },
+      {
+        question: 'Is it mobile-friendly?',
+        answer: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Absolutely! All our components are built with a mobile-first approach and are fully responsive. Your content will look great on phones, tablets, and desktops.'
+              }
+            ]
+          }
+        ],
+        defaultOpen: false,
+        icon: '📱'
+      },
+      {
+        question: 'Can I customize the design?',
+        answer: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Yes! The system is built with Tailwind CSS, making it easy to customize colors, spacing, and layouts. You can also create custom themes and components.'
+              }
+            ]
+          }
+        ],
+        defaultOpen: false,
+        icon: '🎨'
+      },
+      {
+        question: 'What about SEO?',
+        answer: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'SEO is built-in! We generate proper meta tags, structured data, sitemaps, and ensure fast loading times. Your content will rank well in search engines.'
+              }
+            ]
+          }
+        ],
+        defaultOpen: false,
+        icon: '🔍'
+      }
+    ],
+    allowMultiple: false,
+    style: 'default',
+    iconPosition: 'left',
+    animationDuration: 300,
+    searchable: true
+  },
+
+  // Timeline Block
+  {
+    _type: 'timelineBlock',
+    _key: 'timeline-1',
+    title: 'Development Roadmap',
+    steps: [
+      {
+        title: 'Project Kickoff',
+        description: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Started development of the SaaS Blog CMS with initial planning and architecture design.'
+              }
+            ]
+          }
+        ],
+        date: '2024-01-15',
+        icon: '🚀',
+        status: 'completed'
+      },
+      {
+        title: 'Core Components',
+        description: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Implemented all rich content blocks including callouts, code blocks, charts, and media components.'
+              }
+            ]
+          }
+        ],
+        date: '2024-02-28',
+        icon: '🧩',
+        status: 'completed'
+      },
+      {
+        title: 'Layout System',
+        description: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Built responsive layout components for blogs and landing pages with SEO optimization.'
+              }
+            ]
+          }
+        ],
+        date: '2024-03-15',
+        icon: '📐',
+        status: 'current'
+      },
+      {
+        title: 'CMS Integration',
+        description: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Complete Sanity CMS integration with custom schemas and real-time preview.'
+              }
+            ]
+          }
+        ],
+        date: '2024-04-01',
+        icon: '⚙️',
+        status: 'upcoming'
+      },
+      {
+        title: 'Launch',
+        description: [
+          {
+            _type: 'block',
+            children: [
+              {
+                _type: 'span',
+                text: 'Public launch with full documentation and community support.'
+              }
+            ]
+          }
+        ],
+        date: '2024-04-15',
+        icon: '🎉',
+        status: 'upcoming'
+      }
+    ],
+    orientation: 'vertical',
+    style: 'default',
+    showConnectors: true,
+    dateFormat: 'short'
+  },
+
+  // Quote Block
+  {
+    _type: 'quoteBlock',
+    _key: 'quote-1',
+    quote: 'This CMS has completely transformed how we create content. The rich blocks make our blog posts so much more engaging, and our readers love the interactive elements!',
+    author: 'Sarah Johnson',
+    role: 'Content Manager',
+    company: 'TechCorp Inc.',
+    style: 'bordered',
+    size: 'medium',
+    alignment: 'center'
+  },
+
+  // Another Callout
+  {
+    _type: 'calloutBlock',
+    _key: 'callout-2',
+    style: 'success',
+    icon: '🎉',
+    title: 'Ready to Get Started?',
+    content: [
+      {
+        _type: 'block',
+        children: [
+          {
+            _type: 'span',
+            text: 'You\'ve seen all the amazing components available. Ready to start building your own blog with rich, interactive content? '
+          },
+          {
+            _type: 'span',
+            marks: ['strong'],
+            text: 'Get started today!'
+          }
+        ]
+      }
+    ],
+    dismissible: false
+  }
+];
+---
+
+<LandingLayout
+  title="Rich Blocks Demo - SaaS Blog CMS"
+  description="Interactive demo showcasing all the rich content blocks available in our modern blog CMS"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Demo Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+        Rich Blocks Demo
+      </h1>
+      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        Explore all the interactive content blocks available in our SaaS Blog CMS. 
+        Each component is fully responsive and customizable.
+      </p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mb-8 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <h2 class="text-lg font-semibold mb-3">Components on this page:</h2>
+      <div class="flex flex-wrap gap-2">
+        <a href="#callout" class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors">Callout</a>
+        <a href="#code" class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm hover:bg-green-200 dark:hover:bg-green-800 transition-colors">Code Block</a>
+        <a href="#chart" class="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-sm hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors">Chart</a>
+        <a href="#tabs" class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-full text-sm hover:bg-yellow-200 dark:hover:bg-yellow-800 transition-colors">Tabs</a>
+        <a href="#accordion" class="px-3 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-full text-sm hover:bg-red-200 dark:hover:bg-red-800 transition-colors">Accordion</a>
+        <a href="#timeline" class="px-3 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 rounded-full text-sm hover:bg-indigo-200 dark:hover:bg-indigo-800 transition-colors">Timeline</a>
+        <a href="#quote" class="px-3 py-1 bg-pink-100 dark:bg-pink-900 text-pink-800 dark:text-pink-200 rounded-full text-sm hover:bg-pink-200 dark:hover:bg-pink-800 transition-colors">Quote</a>
+      </div>
+    </div>
+
+    <!-- Rich Blocks Demo -->
+    <div class="space-y-8">
+      <RichBlockRenderer blocks={demoBlocks} />
+    </div>
+
+    <!-- Back to Home -->
+    <div class="text-center mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Home
+      </a>
+    </div>
+  </div>
+</LandingLayout>
+
+<style>
+  /* Smooth scrolling for anchor links */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  /* Add some spacing for anchor targets */
+  [id] {
+    scroll-margin-top: 2rem;
+  }
+</style>

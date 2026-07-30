@@ -1,0 +1,170 @@
+---
+export interface FAQ {
+  question: string;
+  answer: string;
+}
+
+export interface Props {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  faqs: FAQ[];
+  columns?: 1 | 2;
+  background?: 'white' | 'gray' | 'gradient';
+}
+
+const {
+  title = 'Frequently Asked Questions',
+  subtitle,
+  description,
+  faqs = [],
+  columns = 1,
+  background = 'white',
+} = Astro.props;
+
+const backgroundClasses = {
+  white: 'bg-white dark:bg-gray-900',
+  gray: 'bg-gray-50 dark:bg-gray-800',
+  gradient: 'bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800',
+};
+
+const columnClasses = {
+  1: 'max-w-4xl mx-auto',
+  2: 'grid grid-cols-1 lg:grid-cols-2 gap-8',
+};
+---
+
+<section class={`py-16 lg:py-24 ${backgroundClasses[background]}`}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {/* Section Header */}
+    {(title || subtitle || description) && (
+      <div class="text-center mb-16">
+        {subtitle && (
+          <div class="mb-4">
+            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              {subtitle}
+            </span>
+          </div>
+        )}
+        
+        {title && (
+          <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+            <Fragment set:html={title} />
+          </h2>
+        )}
+        
+        {description && (
+          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            {description}
+          </p>
+        )}
+      </div>
+    )}
+    
+    {/* FAQ Items */}
+    <div class={columnClasses[columns]}>
+      <div class="space-y-4">
+        {faqs.map((faq, index) => (
+          <div 
+            class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden"
+            key={index}
+          >
+            <button 
+              class="w-full px-6 py-4 text-left bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset faq-trigger"
+              data-faq={index}
+              aria-expanded="false"
+            >
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white pr-4">
+                  {faq.question}
+                </h3>
+                <svg 
+                  class="w-5 h-5 text-gray-500 dark:text-gray-400 transform transition-transform duration-200 faq-icon"
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    stroke-width="2" 
+                    d="M19 9l-7 7-7-7"
+                  ></path>
+                </svg>
+              </div>
+            </button>
+            <div 
+              class="faq-content overflow-hidden transition-all duration-300 ease-in-out max-h-0"
+              data-faq-content={index}
+            >
+              <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
+                <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <Fragment set:html={faq.answer} />
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    
+    {/* Additional Help */}
+    <div class="text-center mt-12">
+      <p class="text-gray-600 dark:text-gray-300 mb-4">
+        Still have questions?
+      </p>
+      <a 
+        href="/contact"
+        class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+      >
+        Contact Support
+        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const faqTriggers = document.querySelectorAll('.faq-trigger');
+    
+    faqTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const faqIndex = trigger.getAttribute('data-faq');
+        const content = document.querySelector(`[data-faq-content="${faqIndex}"]`);
+        const icon = trigger.querySelector('.faq-icon');
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+        
+        if (!content || !icon) return;
+        
+        // Close all other FAQs
+        faqTriggers.forEach((otherTrigger) => {
+          if (otherTrigger !== trigger) {
+            const otherIndex = otherTrigger.getAttribute('data-faq');
+            const otherContent = document.querySelector(`[data-faq-content="${otherIndex}"]`);
+            const otherIcon = otherTrigger.querySelector('.faq-icon');
+            
+            if (otherContent && otherIcon) {
+              otherContent.style.maxHeight = '0px';
+              otherIcon.style.transform = 'rotate(0deg)';
+              otherTrigger.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+        
+        // Toggle current FAQ
+        if (isExpanded) {
+          content.style.maxHeight = '0px';
+          icon.style.transform = 'rotate(0deg)';
+          trigger.setAttribute('aria-expanded', 'false');
+        } else {
+          content.style.maxHeight = content.scrollHeight + 'px';
+          icon.style.transform = 'rotate(180deg)';
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  });
+</script>

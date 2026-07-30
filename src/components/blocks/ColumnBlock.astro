@@ -1,0 +1,83 @@
+---
+import { PortableText } from 'astro-portabletext';
+
+export interface Props {
+  block: {
+    _type: 'columnBlock';
+    _key: string;
+    columns: number;
+    content: any[];
+    gap?: 'small' | 'medium' | 'large';
+    alignment?: 'top' | 'center' | 'bottom';
+  };
+}
+
+const { block } = Astro.props;
+const { columns, content, gap = 'medium', alignment = 'top' } = block;
+
+// Generate grid classes based on column count
+const gridClasses = {
+  2: 'grid-cols-1 md:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+};
+
+// Gap classes
+const gapClasses = {
+  small: 'gap-4',
+  medium: 'gap-6',
+  large: 'gap-8',
+};
+
+// Alignment classes
+const alignmentClasses = {
+  top: 'items-start',
+  center: 'items-center',
+  bottom: 'items-end',
+};
+
+const gridClass = gridClasses[columns as keyof typeof gridClasses] || gridClasses[2];
+const gapClass = gapClasses[gap];
+const alignmentClass = alignmentClasses[alignment];
+---
+
+<div class={`block-container column-block grid ${gridClass} ${gapClass} ${alignmentClass}`}>
+  {content && content.map((item, index) => (
+    <div data-key={index} class="column-item">
+      <div class="rich-content">
+        <PortableText value={[item]} />
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .column-block {
+    width: 100%;
+    margin: 2rem 0;
+  }
+  
+  .column-item {
+    min-height: fit-content;
+  }
+  
+  .column-item .rich-content {
+    height: 100%;
+  }
+  
+  /* Ensure images in columns are responsive */
+  .column-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+  
+  /* Handle nested content spacing */
+  .column-item .rich-content > *:first-child {
+    margin-top: 0;
+  }
+  
+  .column-item .rich-content > *:last-child {
+    margin-bottom: 0;
+  }
+</style>

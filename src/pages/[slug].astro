@@ -1,0 +1,198 @@
+---
+import type { InferGetStaticParamsType } from "astro";
+import LandingLayout from "../layouts/LandingLayout.astro";
+import HeroSection from "../components/sections/HeroSection.astro";
+import FeaturesSection from "../components/sections/FeaturesSection.astro";
+import PricingSection from "../components/sections/PricingSection.astro";
+import TestimonialsSection from "../components/sections/TestimonialsSection.astro";
+import StatsSection from "../components/sections/StatsSection.astro";
+import { sanityClient, isSanityConfigured } from "../lib/sanity/client";
+import groq from "groq";
+
+// Query for landing pages
+const LANDING_PAGES_QUERY = groq`
+  *[_type == "landingPage" && defined(slug.current)] {
+    slug
+  }
+`;
+
+const LANDING_PAGE_QUERY = groq`
+  *[_type == "landingPage" && slug.current == $slug][0] {
+    _id,
+    title,
+    description,
+    sections[] {
+      _type,
+      _key,
+      _type == "heroSection" => {
+        headline,
+        subheadline,
+        image {
+          asset->{
+            _id,
+            url,
+            metadata {
+              dimensions
+            }
+          },
+          alt
+        },
+        primaryCta {
+          text,
+          url,
+          style
+        },
+        secondaryCta {
+          text,
+          url,
+          style
+        }
+      },
+      _type == "featuresSection" => {
+        title,
+        subtitle,
+        features[] {
+          title,
+          description,
+          icon,
+          image {
+            asset->{
+              _id,
+              url
+            }
+          }
+        }
+      },
+      _type == "pricingSection" => {
+        title,
+        subtitle,
+        plans[] {
+          name,
+          price,
+          period,
+          description,
+          features[],
+          highlighted,
+          ctaText,
+          ctaUrl
+        }
+      },
+      _type == "testimonialsSection" => {
+        title,
+        subtitle,
+        testimonials[] {
+          quote,
+          author,
+          role,
+          company,
+          avatar {
+            asset->{
+              _id,
+              url
+            }
+          }
+        }
+      },
+      _type == "statsSection" => {
+        title,
+        subtitle,
+        stats[] {
+          number,
+          label,
+          description
+        }
+      }
+    },
+    seo {
+      title,
+      description,
+      image {
+        asset->{
+          _id,
+          url
+        }
+      }
+    }
+  }
+`;
+
+export async function getStaticPaths() {
+  // Return empty array if Sanity is not configured
+  if (!isSanityConfigured()) {
+    console.warn('Sanity is not configured. No dynamic landing pages will be generated.');
+    return [];
+  }
+
+  try {
+    const pages = await sanityClient.fetch(LANDING_PAGES_QUERY);
+    return pages.map((page: any) => ({
+      params: { slug: page.slug.current },
+    }));
+  } catch (error) {
+    console.error('Error fetching landing pages:', error);
+    return [];
+  }
+}
+
+type Params = InferGetStaticParamsType<typeof getStaticPaths>;
+const { slug } = Astro.params as Params;
+
+let page = null;
+
+if (isSanityConfigured()) {
+  try {
+    page = await sanityClient.fetch(LANDING_PAGE_QUERY, { slug });
+  } catch (error) {
+    console.error('Error fetching landing page:', error);
+  }
+}
+
+if (!page) {
+  return Astro.redirect('/404');
+}
+
+// Component mapping for sections
+const sectionComponents = {
+  heroSection: HeroSection,
+  featuresSection: FeaturesSection,
+  pricingSection: PricingSection,
+  testimonialsSection: TestimonialsSection,
+  statsSection: StatsSection,
+};
+---
+
+<LandingLayout 
+  title={page.seo?.title || page.title || 'Landing Page'}
+  description={page.seo?.description || page.description || ''}
+  image={page.seo?.image?.asset?.url}
+>
+  {page.sections && page.sections.length > 0 ? (
+    page.sections.map((section: any) => {
+      const Component = sectionComponents[section._type as keyof typeof sectionComponents];
+      
+      if (!Component) {
+        console.warn(`Unknown section type: ${section._type}`);
+        return null;
+      }
+      
+      return <Component {...section} />;
+    })
+  ) : (
+    <div class="min-h-screen flex items-center justify-center">
+      <div class="text-center">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          {page.title}
+        </h1>
+        <p class="text-xl text-gray-600 dark:text-gray-300 mb-8">
+          {page.description || 'This landing page has no sections configured yet.'}
+        </p>
+        <a 
+          href="/"
+          class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+        >
+          ← Back to Home
+        </a>
+      </div>
+    </div>
+  )}
+</LandingLayout>

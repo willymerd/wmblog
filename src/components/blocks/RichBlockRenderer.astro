@@ -1,0 +1,267 @@
+---
+import ColumnBlock from './ColumnBlock.astro';
+import CalloutBlock from './CalloutBlock.astro';
+import CodeBlock from './CodeBlock.astro';
+import AudioBlock from './AudioBlock.astro';
+import ChartBlock from './ChartBlock.astro';
+import TabsBlock from './TabsBlock.astro';
+import AccordionBlock from './AccordionBlock.astro';
+import ImageGalleryBlock from './ImageGalleryBlock.astro';
+import QuoteBlock from './QuoteBlock.astro';
+import ComparisonBlock from './ComparisonBlock.astro';
+import TimelineBlock from './TimelineBlock.astro';
+import { PortableText } from 'astro-portabletext';
+
+export interface Props {
+  blocks: any[];
+  className?: string;
+}
+
+const { blocks, className = '' } = Astro.props;
+
+// Type guard functions for better type safety
+function isColumnBlock(block: any): boolean {
+  return block._type === 'columnBlock';
+}
+
+function isCalloutBlock(block: any): boolean {
+  return block._type === 'calloutBlock';
+}
+
+function isCodeBlock(block: any): boolean {
+  return block._type === 'codeBlock';
+}
+
+function isAudioBlock(block: any): boolean {
+  return block._type === 'audioBlock';
+}
+
+function isChartBlock(block: any): boolean {
+  return block._type === 'chartBlock';
+}
+
+function isTabsBlock(block: any): boolean {
+  return block._type === 'tabsBlock';
+}
+
+function isAccordionBlock(block: any): boolean {
+  return block._type === 'accordionBlock';
+}
+
+function isImageGalleryBlock(block: any): boolean {
+  return block._type === 'imageGalleryBlock';
+}
+
+function isQuoteBlock(block: any): boolean {
+  return block._type === 'quoteBlock';
+}
+
+function isComparisonBlock(block: any): boolean {
+  return block._type === 'comparisonBlock';
+}
+
+function isTimelineBlock(block: any): boolean {
+  return block._type === 'timelineBlock';
+}
+
+// Check if block is a standard Portable Text block
+function isPortableTextBlock(block: any): boolean {
+  return block._type === 'block' || block._type === 'image';
+}
+
+// Filter out null/undefined blocks and ensure we have valid blocks
+const validBlocks = blocks?.filter(block => block) || [];
+
+// Separate rich blocks from standard Portable Text blocks
+const richBlocks = validBlocks.filter(block => block._type && !isPortableTextBlock(block));
+const portableTextBlocks = validBlocks.filter(block => isPortableTextBlock(block));
+---
+
+<div class={`rich-block-renderer ${className}`}>
+  {/* Render standard Portable Text blocks first */}
+  {portableTextBlocks.length > 0 && (
+    <div class="portable-text-content prose prose-lg dark:prose-invert max-w-none">
+      <PortableText value={portableTextBlocks} />
+    </div>
+  )}
+  
+  {/* Render rich blocks */}
+  {richBlocks.map((block) => {
+    // Ensure block has required _key for React-like rendering
+    const blockKey = block._key || `${block._type}-${Math.random().toString(36).substring(2, 9)}`;
+    
+    // Render appropriate component based on block type
+    if (isColumnBlock(block)) {
+      return <ColumnBlock block={block} />;
+    }
+    
+    if (isCalloutBlock(block)) {
+      return <CalloutBlock block={block} />;
+    }
+    
+    if (isCodeBlock(block)) {
+      return <CodeBlock block={block} />;
+    }
+    
+    if (isAudioBlock(block)) {
+      return <AudioBlock block={block} />;
+    }
+    
+    if (isChartBlock(block)) {
+      return <ChartBlock block={block} />;
+    }
+    
+    if (isTabsBlock(block)) {
+      return <TabsBlock block={block} />;
+    }
+    
+    if (isAccordionBlock(block)) {
+      return <AccordionBlock block={block} />;
+    }
+    
+    if (isImageGalleryBlock(block)) {
+      return <ImageGalleryBlock block={block} />;
+    }
+    
+    if (isQuoteBlock(block)) {
+      return <QuoteBlock block={block} />;
+    }
+    
+    if (isComparisonBlock(block)) {
+      return <ComparisonBlock block={block} />;
+    }
+    
+    if (isTimelineBlock(block)) {
+      return <TimelineBlock block={block} />;
+    }
+    
+    // Handle unknown block types gracefully
+    return (
+      <div 
+        class="unknown-block-type bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 my-4"
+        data-block-type={block._type}
+        data-block-key={blockKey}
+      >
+        <div class="flex items-center gap-2 mb-2">
+          <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <h4 class="font-medium text-yellow-800 dark:text-yellow-200">
+            Unknown Block Type
+          </h4>
+        </div>
+        <p class="text-yellow-700 dark:text-yellow-300 text-sm mb-3">
+          Block type "<code class="bg-yellow-100 dark:bg-yellow-800 px-1 py-0.5 rounded text-xs">{block._type}</code>" is not supported by the renderer.
+        </p>
+        <details class="text-xs">
+          <summary class="cursor-pointer text-yellow-600 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-200">
+            Show block data
+          </summary>
+          <pre class="mt-2 p-2 bg-yellow-100 dark:bg-yellow-800 rounded text-yellow-800 dark:text-yellow-200 overflow-auto max-h-32">
+            {JSON.stringify(block, null, 2)}
+          </pre>
+        </details>
+      </div>
+    );
+  })}
+  
+  {/* Show message when no blocks are provided */}
+  {validBlocks.length === 0 && (
+    <div class="no-blocks-message text-center py-8 text-gray-500 dark:text-gray-400">
+      <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0118 12a8 8 0 01-8 8 8 8 0 01-8-8 8 8 0 018-8 7.962 7.962 0 015.291 2z"></path>
+      </svg>
+      <p class="text-sm">No content blocks to display</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .rich-block-renderer {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  /* Ensure proper spacing between blocks */
+  .rich-block-renderer > * + * {
+    margin-top: 0;
+  }
+  
+  /* Unknown block type styling */
+  .unknown-block-type code {
+    font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  }
+  
+  .unknown-block-type pre {
+    font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .unknown-block-type {
+      padding: 0.75rem;
+    }
+    
+    .unknown-block-type pre {
+      font-size: 0.6875rem;
+    }
+  }
+  
+  /* Print styles */
+  @media print {
+    .unknown-block-type {
+      border: 1px solid #000;
+      background: #f9f9f9;
+    }
+    
+    .unknown-block-type details {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Rich Block Renderer functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const renderers = document.querySelectorAll('.rich-block-renderer');
+    
+    renderers.forEach(renderer => {
+      // Track unknown block types for debugging
+      const unknownBlocks = renderer.querySelectorAll('.unknown-block-type');
+      
+      if (unknownBlocks.length > 0) {
+        console.warn(`RichBlockRenderer: Found ${unknownBlocks.length} unknown block type(s):`);
+        unknownBlocks.forEach(block => {
+          const blockType = block.getAttribute('data-block-type');
+          console.warn(`- Unknown block type: ${blockType}`);
+        });
+      }
+      
+      // Add intersection observer for performance monitoring
+      const blocks = renderer.querySelectorAll('[data-block-key]');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // Block is visible, could trigger lazy loading or analytics
+            const blockType = entry.target.getAttribute('data-block-type') || 
+                            entry.target.querySelector('[data-block-type]')?.getAttribute('data-block-type');
+            
+            if (blockType) {
+              // Could send analytics event here
+              // console.log(`Block type ${blockType} is visible`);
+            }
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '50px'
+      });
+      
+      blocks.forEach(block => {
+        observer.observe(block);
+      });
+    });
+  });
+</script>

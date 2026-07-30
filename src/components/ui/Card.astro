@@ -1,0 +1,12 @@
+---
+export interface Props {
+  class?: string;
+}
+
+const { class: className = '', ...props } = Astro.props;
+const classes = `rounded-lg border border-gray-200 bg-white text-gray-900 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white ${className}`;
+---
+
+<div class={classes} {...props}>
+  <slot />
+</div>

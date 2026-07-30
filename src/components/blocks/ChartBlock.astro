@@ -1,0 +1,297 @@
+---
+export interface Props {
+  block: {
+    _type: 'chartBlock';
+    _key: string;
+    title: string;
+    chartType: 'bar' | 'line' | 'pie' | 'doughnut' | 'area' | 'scatter';
+    labels: string[];
+    datasets: {
+      label: string;
+      data: number[];
+      backgroundColor?: string;
+      borderColor?: string;
+      borderWidth?: number;
+    }[];
+    options?: {
+      responsive?: boolean;
+      maintainAspectRatio?: boolean;
+      showLegend?: boolean;
+      legendPosition?: 'top' | 'bottom' | 'left' | 'right';
+      showTooltips?: boolean;
+      animationDuration?: number;
+    };
+    description?: string;
+    dataSource?: string;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  title, 
+  chartType, 
+  labels, 
+  datasets, 
+  options = {}, 
+  description, 
+  dataSource 
+} = block;
+
+// Generate unique chart ID
+const chartId = `chart-${Math.random().toString(36).substring(2, 9)}`;
+
+// Default options
+const defaultOptions = {
+  responsive: true,
+  maintainAspectRatio: true,
+  showLegend: true,
+  legendPosition: 'top',
+  showTooltips: true,
+  animationDuration: 1000,
+  ...options
+};
+
+// Prepare datasets with default colors if not provided
+const processedDatasets = datasets.map((dataset, index) => {
+  const colors = [
+    '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6',
+    '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6B7280'
+  ];
+  
+  const baseColor = dataset.backgroundColor || colors[index % colors.length];
+  
+  return {
+    ...dataset,
+    backgroundColor: chartType === 'line' || chartType === 'area' 
+      ? `${baseColor}20` // Semi-transparent for line/area charts
+      : baseColor,
+    borderColor: dataset.borderColor || baseColor,
+    borderWidth: dataset.borderWidth || (chartType === 'line' ? 2 : 1),
+    fill: chartType === 'area' ? true : false,
+    tension: chartType === 'line' || chartType === 'area' ? 0.4 : 0,
+  };
+});
+
+// Chart configuration
+const chartConfig = {
+  type: chartType,
+  data: {
+    labels,
+    datasets: processedDatasets
+  },
+  options: {
+    responsive: defaultOptions.responsive,
+    maintainAspectRatio: defaultOptions.maintainAspectRatio,
+    plugins: {
+      legend: {
+        display: defaultOptions.showLegend,
+        position: defaultOptions.legendPosition,
+      },
+      tooltip: {
+        enabled: defaultOptions.showTooltips,
+      },
+    },
+    animation: {
+      duration: defaultOptions.animationDuration,
+    },
+    scales: chartType === 'pie' || chartType === 'doughnut' ? {} : {
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: 'rgba(0, 0, 0, 0.1)',
+        },
+      },
+      x: {
+        grid: {
+          color: 'rgba(0, 0, 0, 0.1)',
+        },
+      },
+    },
+  }
+};
+
+// Chart type icons and colors
+const chartTypeConfig = {
+  bar: { icon: '📊', color: 'bg-blue-100 dark:bg-blue-900', borderColor: 'border-blue-200 dark:border-blue-700' },
+  line: { icon: '📈', color: 'bg-green-100 dark:bg-green-900', borderColor: 'border-green-200 dark:border-green-700' },
+  pie: { icon: '🥧', color: 'bg-purple-100 dark:bg-purple-900', borderColor: 'border-purple-200 dark:border-purple-700' },
+  doughnut: { icon: '🍩', color: 'bg-pink-100 dark:bg-pink-900', borderColor: 'border-pink-200 dark:border-pink-700' },
+  area: { icon: '📉', color: 'bg-indigo-100 dark:bg-indigo-900', borderColor: 'border-indigo-200 dark:border-indigo-700' },
+  scatter: { icon: '🔵', color: 'bg-cyan-100 dark:bg-cyan-900', borderColor: 'border-cyan-200 dark:border-cyan-700' },
+};
+
+const config = chartTypeConfig[chartType];
+---
+
+<div class={`chart-block my-6 rounded-lg border ${config.borderColor} ${config.color} overflow-hidden`}>
+  <!-- Chart Header -->
+  <div class="chart-header p-4 border-b border-gray-200 dark:border-gray-700">
+    <div class="flex items-center gap-3">
+      <div class="text-2xl">{config.icon}</div>
+      <div class="flex-1">
+        <h3 class="font-semibold text-lg text-gray-900 dark:text-gray-100 leading-tight">
+          {title}
+        </h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          {chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Container -->
+  <div class="chart-container p-4 bg-white dark:bg-gray-800">
+    <div class="chart-wrapper" style="position: relative; height: 400px;">
+      <canvas id={chartId} class="chart-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart Description -->
+  {description && (
+    <div class="chart-description p-4 border-t border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
+      <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+        {description}
+      </p>
+    </div>
+  )}
+
+  <!-- Data Source -->
+  {dataSource && (
+    <div class="chart-footer p-3 border-t border-gray-200 dark:border-gray-700 bg-white/30 dark:bg-gray-800/30">
+      <p class="text-xs text-gray-500 dark:text-gray-400 italic">
+        {dataSource}
+      </p>
+    </div>
+  )}
+</div>
+
+<style>
+  .chart-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .chart-container {
+    min-height: 400px;
+  }
+  
+  .chart-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  
+  .chart-canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .chart-container {
+      padding: 1rem 0.75rem;
+      min-height: 300px;
+    }
+    
+    .chart-wrapper {
+      height: 300px !important;
+    }
+    
+    .chart-header {
+      padding: 0.75rem;
+    }
+    
+    .chart-header h3 {
+      font-size: 1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .chart-wrapper {
+      height: 250px !important;
+    }
+  }
+  
+  /* Dark mode enhancements */
+  .dark .chart-container {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Loading state */
+  .chart-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 400px;
+    color: #6b7280;
+  }
+  
+  /* Error state */
+  .chart-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 400px;
+    color: #ef4444;
+    text-align: center;
+    padding: 2rem;
+  }
+</style>
+
+<script define:vars={{ chartId, chartConfig }}>
+  // Initialize chart when DOM is loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById(chartId);
+    if (!canvas) return;
+    
+    const container = canvas.parentElement;
+    if (!container) return;
+    
+    // Show loading state
+    container.innerHTML = `
+      <div class="chart-loading">
+        <svg class="animate-spin w-8 h-8 mr-3" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Loading chart...
+      </div>
+    `;
+    
+    // Load Chart.js dynamically from CDN
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js';
+    script.onload = () => {
+      try {
+        // Restore canvas
+        container.innerHTML = `<canvas id="${chartId}" class="chart-canvas"></canvas>`;
+        const newCanvas = document.getElementById(chartId);
+        const newCtx = newCanvas?.getContext('2d');
+        
+        if (newCtx && window.Chart) {
+          new window.Chart(newCtx, chartConfig);
+        }
+      } catch (error) {
+        console.error('Failed to create chart:', error);
+        showError(container);
+      }
+    };
+    script.onerror = () => {
+      console.error('Failed to load Chart.js');
+      showError(container);
+    };
+    document.head.appendChild(script);
+    
+    function showError(container) {
+      container.innerHTML = `
+        <div class="chart-error">
+          <svg class="w-12 h-12 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <p class="font-medium">Failed to load chart</p>
+          <p class="text-sm mt-1">Please check your internet connection</p>
+        </div>
+      `;
+    }
+  });
+</script>
+

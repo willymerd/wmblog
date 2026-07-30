@@ -1,0 +1,255 @@
+---
+import Card from '../ui/Card.astro';
+import Button from '../ui/Button.astro';
+import Badge from '../ui/Badge.astro';
+
+export interface PricingPlan {
+  name: string;
+  description?: string;
+  price: {
+    amount: number;
+    currency?: string;
+    period?: string;
+  };
+  originalPrice?: {
+    amount: number;
+    currency?: string;
+    period?: string;
+  };
+  features: string[];
+  cta: {
+    text: string;
+    href: string;
+    variant?: 'default' | 'outline';
+  };
+  popular?: boolean;
+  badge?: string;
+}
+
+export interface Props {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  plans: PricingPlan[];
+  billingToggle?: {
+    monthly: string;
+    yearly: string;
+  };
+  background?: 'white' | 'gray' | 'gradient';
+}
+
+const {
+  title = 'Pricing Plans',
+  subtitle,
+  description,
+  plans = [],
+  billingToggle,
+  background = 'white',
+} = Astro.props;
+
+const backgroundClasses = {
+  white: 'bg-white dark:bg-gray-900',
+  gray: 'bg-gray-50 dark:bg-gray-800',
+  gradient: 'bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800',
+};
+
+const formatPrice = (price: PricingPlan['price']) => {
+  const currency = price.currency || '$';
+  const period = price.period || 'month';
+  
+  if (price.amount === 0) {
+    return 'Free';
+  }
+  
+  return `${currency}${price.amount}/${period}`;
+};
+---
+
+<section class={`py-16 lg:py-24 ${backgroundClasses[background]}`}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {/* Section Header */}
+    {(title || subtitle || description) && (
+      <div class="text-center mb-16">
+        {subtitle && (
+          <div class="mb-4">
+            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              {subtitle}
+            </span>
+          </div>
+        )}
+        
+        {title && (
+          <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+            <Fragment set:html={title} />
+          </h2>
+        )}
+        
+        {description && (
+          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            {description}
+          </p>
+        )}
+      </div>
+    )}
+    
+    {/* Billing Toggle */}
+    {billingToggle && (
+      <div class="flex justify-center mb-12">
+        <div class="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+          <button 
+            class="px-6 py-2 text-sm font-medium rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
+            data-billing="monthly"
+          >
+            {billingToggle.monthly}
+          </button>
+          <button 
+            class="px-6 py-2 text-sm font-medium rounded-md text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+            data-billing="yearly"
+          >
+            {billingToggle.yearly}
+          </button>
+        </div>
+      </div>
+    )}
+    
+    {/* Pricing Grid */}
+    <div class={`grid gap-8 ${
+      plans.length === 1 ? 'max-w-md mx-auto' :
+      plans.length === 2 ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto' :
+      plans.length === 3 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' :
+      'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'
+    }`}>
+      {plans.map((plan) => (
+        <div class="relative">
+          {/* Popular Badge */}
+          {plan.popular && (
+            <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
+              <Badge variant="default" class="px-4 py-1">
+                Most Popular
+              </Badge>
+            </div>
+          )}
+          
+          <Card class={`p-8 h-full relative ${
+            plan.popular 
+              ? 'ring-2 ring-blue-500 shadow-xl scale-105' 
+              : 'hover:shadow-xl transition-shadow'
+          }`}>
+            {/* Plan Badge */}
+            {plan.badge && (
+              <div class="mb-4">
+                <Badge variant="outline" class="text-xs">
+                  {plan.badge}
+                </Badge>
+              </div>
+            )}
+            
+            {/* Plan Name */}
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              {plan.name}
+            </h3>
+            
+            {/* Plan Description */}
+            {plan.description && (
+              <p class="text-gray-600 dark:text-gray-300 mb-6">
+                {plan.description}
+              </p>
+            )}
+            
+            {/* Pricing */}
+            <div class="mb-8">
+              <div class="flex items-baseline">
+                <span class="text-4xl font-bold text-gray-900 dark:text-white">
+                  {formatPrice(plan.price)}
+                </span>
+                {plan.originalPrice && (
+                  <span class="ml-2 text-lg text-gray-500 line-through">
+                    {formatPrice(plan.originalPrice)}
+                  </span>
+                )}
+              </div>
+            </div>
+            
+            {/* CTA Button */}
+            <div class="mb-8">
+              <Button 
+                href={plan.cta.href}
+                variant={plan.cta.variant || (plan.popular ? 'default' : 'outline')}
+                class="w-full justify-center"
+              >
+                {plan.cta.text}
+              </Button>
+            </div>
+            
+            {/* Features List */}
+            <div class="space-y-4">
+              <h4 class="font-semibold text-gray-900 dark:text-white">
+                What's included:
+              </h4>
+              <ul class="space-y-3">
+                {plan.features.map((feature) => (
+                  <li class="flex items-start">
+                    <svg 
+                      class="w-5 h-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path 
+                        stroke-linecap="round" 
+                        stroke-linejoin="round" 
+                        stroke-width="2" 
+                        d="M5 13l4 4L19 7"
+                      ></path>
+                    </svg>
+                    <span class="text-gray-600 dark:text-gray-300">
+                      {feature}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Card>
+        </div>
+      ))}
+    </div>
+    
+    {/* Additional Info */}
+    <div class="text-center mt-12">
+      <p class="text-gray-600 dark:text-gray-300">
+        All plans include 30-day money-back guarantee. 
+        <a href="#" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium">
+          Contact us
+        </a> for enterprise pricing.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Billing toggle functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const monthlyBtn = document.querySelector('[data-billing="monthly"]');
+    const yearlyBtn = document.querySelector('[data-billing="yearly"]');
+    
+    if (monthlyBtn && yearlyBtn) {
+      const toggleBilling = (active: HTMLElement, inactive: HTMLElement) => {
+        active.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
+        active.classList.remove('text-gray-600', 'dark:text-gray-300');
+        
+        inactive.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
+        inactive.classList.add('text-gray-600', 'dark:text-gray-300');
+      };
+      
+      monthlyBtn.addEventListener('click', () => {
+        toggleBilling(monthlyBtn as HTMLElement, yearlyBtn as HTMLElement);
+        // Add logic to update pricing display
+      });
+      
+      yearlyBtn.addEventListener('click', () => {
+        toggleBilling(yearlyBtn as HTMLElement, monthlyBtn as HTMLElement);
+        // Add logic to update pricing display
+      });
+    }
+  });
+</script>

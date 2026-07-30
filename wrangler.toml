@@ -1,0 +1,100 @@
+# Cloudflare Pages Configuration
+# https://developers.cloudflare.com/pages/
+
+name = "saas-blog-cms"
+compatibility_date = "2024-12-08"
+
+# Pages configuration
+pages_build_output_dir = "dist"
+
+# Environment variables (set these in Cloudflare dashboard)
+# PUBLIC_SANITY_PROJECT_ID
+# PUBLIC_SANITY_DATASET
+# PUBLIC_SANITY_API_VERSION
+
+# Build configuration
+[build]
+command = "npm run build"
+cwd = ""
+
+# Build environment variables
+[build.environment_variables]
+NODE_VERSION = "22"
+NPM_VERSION = "10"
+
+# Preview environment
+[env.preview]
+# Add preview-specific environment variables here
+
+# Production environment
+[env.production]
+# Add production-specific environment variables here
+
+# R2 Storage configuration (optional, for media assets)
+# [[r2_buckets]]
+# binding = "ASSETS"
+# bucket_name = "saas-blog-assets"
+# preview_bucket_name = "saas-blog-assets-preview"
+
+# KV Storage configuration (optional, for caching)
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "your-kv-namespace-id"
+# preview_id = "your-preview-kv-namespace-id"
+
+# D1 Database configuration (optional)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "saas-blog-db"
+# database_id = "your-database-id"
+
+# Custom domains (configure in Cloudflare dashboard)
+# routes = [
+#   { pattern = "example.com", custom_domain = true },
+#   { pattern = "www.example.com", custom_domain = true }
+# ]
+
+# Headers configuration
+[[headers]]
+for = "/*"
+[headers.values]
+X-Frame-Options = "DENY"
+X-Content-Type-Options = "nosniff"
+X-XSS-Protection = "1; mode=block"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Cache static assets
+[[headers]]
+for = "/_astro/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# Cache images
+[[headers]]
+for = "/*.{jpg,jpeg,png,gif,webp,avif,svg,ico}"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# Cache fonts
+[[headers]]
+for = "/*.{woff,woff2,ttf,otf,eot}"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# Redirects
+[[redirects]]
+from = "/old-blog"
+to = "/blog"
+status = 301
+
+[[redirects]]
+from = "/posts"
+to = "/blog"
+status = 301
+
+# SPA fallback (if needed for client-side routing)
+# [[redirects]]
+# from = "/*"
+# to = "/index.html"
+# status = 200

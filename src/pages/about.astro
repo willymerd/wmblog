@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout 
+  title="About - SaaS Blog CMS"
+  description="Learn more about our modern blog and landing page system built with Astro, Tailwind CSS, and Sanity CMS."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+        About SaaS Blog CMS
+      </h1>
+      <p class="text-xl text-gray-600 dark:text-gray-300 mb-8">
+        A modern, performant blog and landing page system built with cutting-edge technologies.
+      </p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 text-left">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            🚀 Performance First
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300">
+            Built with Astro for optimal performance, zero JavaScript by default, and lightning-fast loading times.
+          </p>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            🎨 Rich Content
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300">
+            Create engaging content with interactive blocks, charts, galleries, and more using our comprehensive component library.
+          </p>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            📝 Headless CMS
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300">
+            Powered by Sanity CMS for flexible content management, real-time collaboration, and structured content.
+          </p>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            ⚡ Modern Stack
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300">
+            Leveraging Tailwind CSS for styling, TypeScript for type safety, and Cloudflare for global deployment.
+          </p>
+        </div>
+      </div>
+      
+      <div class="mt-12">
+        <a 
+          href="/"
+          class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+        >
+          ← Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

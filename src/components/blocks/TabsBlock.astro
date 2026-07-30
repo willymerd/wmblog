@@ -1,0 +1,287 @@
+---
+import { PortableText } from 'astro-portabletext';
+
+export interface Props {
+  block: {
+    _type: 'tabsBlock';
+    _key: string;
+    tabs: {
+      label: string;
+      icon?: string;
+      content: any[];
+    }[];
+    defaultTab?: number;
+    style?: 'default' | 'pills' | 'underline' | 'bordered';
+    orientation?: 'horizontal' | 'vertical';
+    allowKeyboardNavigation?: boolean;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  tabs, 
+  defaultTab = 1, 
+  style = 'default', 
+  orientation = 'horizontal',
+  allowKeyboardNavigation = true 
+} = block;
+
+// Generate unique ID for this tabs instance
+const tabsId = `tabs-${Math.random().toString(36).substring(2, 9)}`;
+
+// Style classes for different tab styles
+const tabStyleClasses = {
+  default: {
+    container: 'bg-gray-100 dark:bg-gray-800 rounded-lg p-1',
+    tab: 'px-4 py-2 rounded-md transition-all duration-200',
+    tabActive: 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm',
+    tabInactive: 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-white/50 dark:hover:bg-gray-700/50',
+  },
+  pills: {
+    container: 'gap-2',
+    tab: 'px-4 py-2 rounded-full transition-all duration-200',
+    tabActive: 'bg-blue-600 text-white shadow-md',
+    tabInactive: 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600',
+  },
+  underline: {
+    container: 'border-b border-gray-200 dark:border-gray-700',
+    tab: 'px-4 py-3 border-b-2 transition-all duration-200',
+    tabActive: 'border-blue-600 text-blue-600 dark:text-blue-400',
+    tabInactive: 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300 dark:hover:border-gray-600',
+  },
+  bordered: {
+    container: 'border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden',
+    tab: 'px-4 py-3 border-r border-gray-200 dark:border-gray-700 last:border-r-0 transition-all duration-200',
+    tabActive: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400',
+    tabInactive: 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700',
+  },
+};
+
+const styleConfig = tabStyleClasses[style];
+const isVertical = orientation === 'vertical';
+---
+
+<div 
+  class={`tabs-block my-6 ${isVertical ? 'flex gap-4' : ''}`}
+  data-tabs-id={tabsId}
+  data-allow-keyboard={allowKeyboardNavigation}
+>
+  <!-- Tab Navigation -->
+  <div 
+    class={`tabs-nav ${styleConfig.container} ${isVertical ? 'flex flex-col min-w-[200px]' : 'flex flex-wrap'}`}
+    role="tablist"
+    aria-label="Content tabs"
+  >
+    {tabs.map((tab, index) => (
+      <button
+        class={`tab-button ${styleConfig.tab} ${index === defaultTab - 1 ? styleConfig.tabActive : styleConfig.tabInactive}`}
+        role="tab"
+        aria-selected={index === defaultTab - 1 ? 'true' : 'false'}
+        aria-controls={`${tabsId}-panel-${index}`}
+        id={`${tabsId}-tab-${index}`}
+        data-tab-index={index}
+        tabindex={index === defaultTab - 1 ? 0 : -1}
+      >
+        {tab.icon && <span class="mr-2">{tab.icon}</span>}
+        <span>{tab.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Tab Panels -->
+  <div class={`tabs-content ${isVertical ? 'flex-1' : 'mt-4'}`}>
+    {tabs.map((tab, index) => (
+      <div
+        class={`tab-panel ${index === defaultTab - 1 ? 'block' : 'hidden'}`}
+        role="tabpanel"
+        id={`${tabsId}-panel-${index}`}
+        aria-labelledby={`${tabsId}-tab-${index}`}
+        tabindex="0"
+      >
+        <div class="prose dark:prose-invert max-w-none">
+          <PortableText value={tab.content} />
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tabs-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .tab-button {
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .tab-button:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+  
+  .tab-button:focus:not(:focus-visible) {
+    outline: none;
+  }
+  
+  .tab-panel {
+    animation: fadeIn 0.2s ease-in-out;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Prose styling for tab content */
+  .tab-panel .prose {
+    color: inherit;
+  }
+  
+  .tab-panel .prose h1,
+  .tab-panel .prose h2,
+  .tab-panel .prose h3,
+  .tab-panel .prose h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .tab-panel .prose p {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .tab-panel .prose ul,
+  .tab-panel .prose ol {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .tab-panel .prose img {
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .tabs-block[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+    
+    .tabs-nav {
+      min-width: 100% !important;
+    }
+    
+    .tab-button {
+      font-size: 0.8125rem;
+      padding: 0.625rem 0.75rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .tabs-nav {
+      flex-direction: column;
+    }
+    
+    .tab-button {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+</style>
+
+<script>
+  // Tab switching functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabsContainers = document.querySelectorAll('[data-tabs-id]');
+    
+    tabsContainers.forEach(container => {
+      const tabButtons = container.querySelectorAll('.tab-button');
+      const tabPanels = container.querySelectorAll('.tab-panel');
+      const allowKeyboard = container.getAttribute('data-allow-keyboard') === 'true';
+      
+      // Function to switch tabs
+      function switchTab(index: number) {
+        // Update buttons
+        tabButtons.forEach((btn, i) => {
+          const isActive = i === index;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.setAttribute('tabindex', isActive ? '0' : '-1');
+          
+          // Update classes based on style
+          if (isActive) {
+            btn.classList.remove(...btn.className.split(' ').filter(c => c.includes('Inactive')));
+            // Add active classes (this is a simplified approach)
+            if (!btn.classList.contains('bg-white') && !btn.classList.contains('bg-blue-600')) {
+              btn.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-gray-100');
+            }
+          } else {
+            // Remove active classes and add inactive
+            btn.classList.remove('bg-white', 'bg-blue-600', 'text-white', 'shadow-md', 'shadow-sm');
+          }
+        });
+        
+        // Update panels
+        tabPanels.forEach((panel, i) => {
+          if (i === index) {
+            panel.classList.remove('hidden');
+            panel.classList.add('block');
+          } else {
+            panel.classList.remove('block');
+            panel.classList.add('hidden');
+          }
+        });
+      }
+      
+      // Click event listeners
+      tabButtons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          switchTab(index);
+          button.focus();
+        });
+      });
+      
+      // Keyboard navigation
+      if (allowKeyboard) {
+        tabButtons.forEach((button, index) => {
+          button.addEventListener('keydown', (e) => {
+            let newIndex = index;
+            
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              newIndex = (index + 1) % tabButtons.length;
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              newIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              newIndex = 0;
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              newIndex = tabButtons.length - 1;
+            } else {
+              return;
+            }
+            
+            switchTab(newIndex);
+            (tabButtons[newIndex] as HTMLElement).focus();
+          });
+        });
+      }
+    });
+  });
+</script>

@@ -1,0 +1,56 @@
+---
+export interface Props {
+  type: 'bar' | 'line' | 'pie' | 'doughnut';
+  data: {
+    labels: string[];
+    datasets: {
+      label: string;
+      data: number[];
+      backgroundColor?: string | string[];
+      borderColor?: string | string[];
+      borderWidth?: number;
+    }[];
+  };
+  options?: any;
+  class?: string;
+}
+
+const { type, data, options = {}, class: className = '' } = Astro.props;
+const chartId = `chart-${Math.random().toString(36).substr(2, 9)}`;
+---
+
+<div class={`chart-container ${className}`}>
+  <canvas id={chartId}></canvas>
+</div>
+
+<script define:vars={{ chartId, type, data, options }}>
+  import('chart.js/auto').then((ChartJS) => {
+    const Chart = ChartJS.default;
+    const ctx = document.getElementById(chartId);
+    
+    if (ctx) {
+      new Chart(ctx, {
+        type: type,
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          ...options
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+</style>

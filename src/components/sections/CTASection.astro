@@ -1,0 +1,204 @@
+---
+import Button from '../ui/Button.astro';
+
+export interface Props {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  primaryCTA?: {
+    text: string;
+    href: string;
+    variant?: 'default' | 'outline';
+  };
+  secondaryCTA?: {
+    text: string;
+    href: string;
+    variant?: 'default' | 'outline';
+  };
+  backgroundImage?: {
+    url: string;
+    alt: string;
+  };
+  style?: 'default' | 'gradient' | 'image' | 'minimal';
+  alignment?: 'left' | 'center' | 'right';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const {
+  title = 'Ready to Get Started?',
+  subtitle,
+  description = 'Join thousands of satisfied customers and transform your business today.',
+  primaryCTA = { text: 'Get Started Now', href: '#', variant: 'default' },
+  secondaryCTA,
+  backgroundImage,
+  style = 'gradient',
+  alignment = 'center',
+  size = 'md',
+} = Astro.props;
+
+const alignmentClasses = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+
+const backgroundClasses = {
+  default: 'bg-white dark:bg-gray-900',
+  gradient: 'bg-gradient-to-r from-blue-600 to-purple-600',
+  image: 'bg-cover bg-center bg-no-repeat relative',
+  minimal: 'bg-gray-50 dark:bg-gray-800',
+};
+
+const sizeClasses = {
+  sm: 'py-12 lg:py-16',
+  md: 'py-16 lg:py-24',
+  lg: 'py-24 lg:py-32',
+};
+
+const textColorClasses = {
+  default: 'text-gray-900 dark:text-white',
+  gradient: 'text-white',
+  image: 'text-white',
+  minimal: 'text-gray-900 dark:text-white',
+};
+---
+
+<section 
+  class={`relative overflow-hidden ${sizeClasses[size]} ${backgroundClasses[style]}`}
+  style={backgroundImage && style === 'image' ? `background-image: url(${backgroundImage.url})` : undefined}
+>
+  {/* Background overlay for image style */}
+  {style === 'image' && (
+    <div class="absolute inset-0 bg-black/60"></div>
+  )}
+  
+  {/* Decorative elements for gradient style */}
+  {style === 'gradient' && (
+    <>
+      <div class="absolute inset-0 bg-black/10"></div>
+      <div class="absolute top-0 left-0 w-full h-full">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-white/10 rounded-full mix-blend-overlay filter blur-xl animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white/10 rounded-full mix-blend-overlay filter blur-xl animate-pulse animation-delay-2000"></div>
+      </div>
+    </>
+  )}
+  
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class={`max-w-4xl ${alignment === 'center' ? 'mx-auto' : alignment === 'right' ? 'ml-auto' : ''} ${alignmentClasses[alignment]}`}>
+      {subtitle && (
+        <div class="mb-6">
+          <span class={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium ${
+            style === 'gradient' || style === 'image'
+              ? 'bg-white/20 text-white'
+              : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+          }`}>
+            {subtitle}
+          </span>
+        </div>
+      )}
+      
+      <h2 class={`text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 ${textColorClasses[style]}`}>
+        <Fragment set:html={title} />
+      </h2>
+      
+      <p class={`text-xl md:text-2xl leading-relaxed mb-8 max-w-3xl ${
+        alignment === 'center' ? 'mx-auto' : ''
+      } ${
+        style === 'gradient' || style === 'image'
+          ? 'text-white/90'
+          : 'text-gray-600 dark:text-gray-300'
+      }`}>
+        {description}
+      </p>
+      
+      <div class={`flex flex-col sm:flex-row gap-4 ${
+        alignment === 'center' ? 'justify-center' : 
+        alignment === 'right' ? 'justify-end' : 'justify-start'
+      }`}>
+        <Button 
+          href={primaryCTA.href}
+          variant={primaryCTA.variant}
+          size="lg"
+          class={`inline-flex items-center justify-center px-8 py-4 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1 ${
+            style === 'gradient' || style === 'image'
+              ? 'bg-white text-gray-900 hover:bg-gray-100'
+              : ''
+          }`}
+        >
+          {primaryCTA.text}
+          <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </Button>
+        
+        {secondaryCTA && (
+          <Button 
+            href={secondaryCTA.href}
+            variant={secondaryCTA.variant || 'outline'}
+            size="lg"
+            class={`inline-flex items-center justify-center px-8 py-4 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1 ${
+              style === 'gradient' || style === 'image'
+                ? 'border-white text-white hover:bg-white hover:text-gray-900'
+                : ''
+            }`}
+          >
+            {secondaryCTA.text}
+          </Button>
+        )}
+      </div>
+      
+      {/* Trust indicators */}
+      <div class={`mt-12 ${alignmentClasses[alignment]}`}>
+        <div class={`flex flex-wrap gap-8 items-center ${
+          alignment === 'center' ? 'justify-center' : 
+          alignment === 'right' ? 'justify-end' : 'justify-start'
+        }`}>
+          <div class="flex items-center">
+            <svg class="w-5 h-5 text-yellow-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span class={`text-sm font-medium ${
+              style === 'gradient' || style === 'image'
+                ? 'text-white/90'
+                : 'text-gray-600 dark:text-gray-300'
+            }`}>
+              4.9/5 from 1000+ reviews
+            </span>
+          </div>
+          
+          <div class="flex items-center">
+            <svg class="w-5 h-5 text-green-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class={`text-sm font-medium ${
+              style === 'gradient' || style === 'image'
+                ? 'text-white/90'
+                : 'text-gray-600 dark:text-gray-300'
+            }`}>
+              30-day money-back guarantee
+            </span>
+          </div>
+          
+          <div class="flex items-center">
+            <svg class="w-5 h-5 text-blue-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <span class={`text-sm font-medium ${
+              style === 'gradient' || style === 'image'
+                ? 'text-white/90'
+                : 'text-gray-600 dark:text-gray-300'
+            }`}>
+              Secure & encrypted
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+</style>

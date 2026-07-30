@@ -1,0 +1,543 @@
+---
+export interface Props {
+  block: {
+    _type: 'imageGalleryBlock';
+    _key: string;
+    title?: string;
+    images: {
+      image: {
+        asset: {
+          _id: string;
+          url: string;
+        };
+        hotspot?: any;
+        crop?: any;
+      };
+      alt: string;
+      caption?: string;
+      title?: string;
+      featured?: boolean;
+    }[];
+    layout?: 'grid' | 'masonry' | 'carousel' | 'slideshow';
+    columns?: number;
+    aspectRatio?: 'original' | 'square' | 'landscape' | 'portrait';
+    gap?: 'none' | 'small' | 'medium' | 'large';
+    lightbox?: boolean;
+    showCaptions?: boolean;
+    autoplay?: boolean;
+    autoplaySpeed?: number;
+    showThumbnails?: boolean;
+    lazy?: boolean;
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  title,
+  images,
+  layout = 'grid',
+  columns = 3,
+  aspectRatio = 'original',
+  gap = 'medium',
+  lightbox = true,
+  showCaptions = true,
+  autoplay = false,
+  autoplaySpeed = 5,
+  showThumbnails = false,
+  lazy = true
+} = block;
+
+// Generate unique ID for this gallery instance
+const galleryId = `gallery-${Math.random().toString(36).substring(2, 9)}`;
+
+// Gap classes
+const gapClasses = {
+  none: 'gap-0',
+  small: 'gap-1',
+  medium: 'gap-4',
+  large: 'gap-6',
+};
+
+// Column classes
+const columnClasses = {
+  2: 'grid-cols-1 md:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
+};
+
+// Aspect ratio classes
+const aspectRatioClasses = {
+  original: '',
+  square: 'aspect-square',
+  landscape: 'aspect-video',
+  portrait: 'aspect-[3/4]',
+};
+
+const gapClass = gapClasses[gap];
+const columnClass = columnClasses[columns as keyof typeof columnClasses];
+const aspectClass = aspectRatioClasses[aspectRatio];
+---
+
+<div 
+  class={`image-gallery-block my-6 ${layout === 'carousel' || layout === 'slideshow' ? 'relative' : ''}`}
+  data-gallery-id={galleryId}
+  data-layout={layout}
+  data-lightbox={lightbox}
+  data-autoplay={autoplay}
+  data-autoplay-speed={autoplaySpeed * 1000}
+>
+  <!-- Gallery Title -->
+  {title && (
+    <div class="gallery-header mb-4">
+      <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+        {title}
+      </h3>
+    </div>
+  )}
+
+  <!-- Grid Layout -->
+  {layout === 'grid' && (
+    <div class={`gallery-grid grid ${columnClass} ${gapClass}`}>
+      {images.map((item, index) => (
+        <div 
+          class={`gallery-item group cursor-pointer ${aspectClass} overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800`}
+          data-index={index}
+        >
+          <img
+            src={item.image.asset.url}
+            alt={item.alt}
+            class={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${lazy ? 'lazy' : ''}`}
+            loading={lazy ? 'lazy' : 'eager'}
+            data-full-src={item.image.asset.url}
+          />
+          {showCaptions && (item.caption || item.title) && (
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+              <p class="text-white text-sm font-medium">
+                {item.title || item.caption}
+              </p>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+
+  <!-- Masonry Layout -->
+  {layout === 'masonry' && (
+    <div 
+      class={`gallery-masonry ${gapClass}`}
+      style={`columns: ${columns}; column-gap: ${gap === 'none' ? '0' : gap === 'small' ? '0.25rem' : gap === 'medium' ? '1rem' : '1.5rem'};`}
+    >
+      {images.map((item, index) => (
+        <div 
+          class="gallery-item group cursor-pointer mb-4 break-inside-avoid overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800"
+          data-index={index}
+        >
+          <img
+            src={item.image.asset.url}
+            alt={item.alt}
+            class={`w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105 ${lazy ? 'lazy' : ''}`}
+            loading={lazy ? 'lazy' : 'eager'}
+            data-full-src={item.image.asset.url}
+          />
+          {showCaptions && (item.caption || item.title) && (
+            <div class="p-3 bg-white dark:bg-gray-800">
+              <p class="text-gray-900 dark:text-gray-100 text-sm">
+                {item.title || item.caption}
+              </p>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+
+  <!-- Carousel Layout -->
+  {(layout === 'carousel' || layout === 'slideshow') && (
+    <div class="gallery-carousel relative">
+      <!-- Main Carousel -->
+      <div class="carousel-container overflow-hidden rounded-lg">
+        <div class="carousel-track flex transition-transform duration-500 ease-in-out">
+          {images.map((item, index) => (
+            <div 
+              class={`carousel-slide flex-shrink-0 w-full ${aspectClass || 'aspect-video'} bg-gray-100 dark:bg-gray-800`}
+              data-index={index}
+            >
+              <img
+                src={item.image.asset.url}
+                alt={item.alt}
+                class="w-full h-full object-cover"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                data-full-src={item.image.asset.url}
+              />
+              {showCaptions && (item.caption || item.title) && (
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+                  <p class="text-white text-sm font-medium">
+                    {item.title || item.caption}
+                  </p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Navigation Arrows -->
+      <button 
+        class="carousel-prev absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+        aria-label="Previous image"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+      
+      <button 
+        class="carousel-next absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+        aria-label="Next image"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+
+      <!-- Dots Indicator -->
+      <div class="carousel-dots flex justify-center mt-4 gap-2">
+        {images.map((_, index) => (
+          <button
+            class={`dot w-2 h-2 rounded-full transition-colors ${index === 0 ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+            data-slide={index}
+            aria-label={`Go to slide ${index + 1}`}
+          ></button>
+        ))}
+      </div>
+
+      <!-- Thumbnails -->
+      {showThumbnails && (
+        <div class="carousel-thumbnails flex gap-2 mt-4 overflow-x-auto pb-2">
+          {images.map((item, index) => (
+            <button
+              class={`thumbnail flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${index === 0 ? 'border-blue-600' : 'border-transparent'}`}
+              data-slide={index}
+            >
+              <img
+                src={item.image.asset.url}
+                alt={item.alt}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  <!-- Lightbox Modal -->
+  {lightbox && (
+    <div class="lightbox fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4">
+      <div class="lightbox-content relative max-w-4xl max-h-full">
+        <img
+          class="lightbox-image max-w-full max-h-full object-contain"
+          src=""
+          alt=""
+        />
+        
+        <!-- Close Button -->
+        <button 
+          class="lightbox-close absolute top-4 right-4 text-white hover:text-gray-300 transition-colors"
+          aria-label="Close lightbox"
+        >
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+
+        <!-- Navigation -->
+        <button 
+          class="lightbox-prev absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors"
+          aria-label="Previous image"
+        >
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        
+        <button 
+          class="lightbox-next absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors"
+          aria-label="Next image"
+        >
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+
+        <!-- Image Counter -->
+        <div class="lightbox-counter absolute bottom-4 left-1/2 -translate-x-1/2 text-white bg-black/50 px-3 py-1 rounded-full text-sm">
+          <span class="current">1</span> / <span class="total">{images.length}</span>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .image-gallery-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .gallery-item {
+    position: relative;
+  }
+  
+  .gallery-item img {
+    transition: transform 0.3s ease;
+  }
+  
+  .gallery-item:hover img {
+    transform: scale(1.05);
+  }
+  
+  /* Masonry specific styles */
+  .gallery-masonry {
+    column-fill: balance;
+  }
+  
+  /* Carousel specific styles */
+  .carousel-container {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .carousel-track {
+    display: flex;
+    width: 100%;
+  }
+  
+  .carousel-slide {
+    position: relative;
+  }
+  
+  /* Lightbox styles */
+  .lightbox {
+    backdrop-filter: blur(4px);
+  }
+  
+  .lightbox.show {
+    display: flex;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .gallery-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    .gallery-masonry {
+      columns: 2;
+    }
+    
+    .carousel-prev,
+    .carousel-next {
+      display: none;
+    }
+    
+    .lightbox-prev,
+    .lightbox-next {
+      display: none;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .gallery-masonry {
+      columns: 1;
+    }
+  }
+</style>
+
+<script>
+  // Image Gallery functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const galleries = document.querySelectorAll('[data-gallery-id]');
+    
+    galleries.forEach(gallery => {
+      const layout = gallery.getAttribute('data-layout');
+      const lightboxEnabled = gallery.getAttribute('data-lightbox') === 'true';
+      const autoplay = gallery.getAttribute('data-autoplay') === 'true';
+      const autoplaySpeed = parseInt(gallery.getAttribute('data-autoplay-speed') || '5000');
+      
+      let currentSlide = 0;
+      let autoplayInterval: number | null = null;
+      
+      // Lightbox functionality
+      if (lightboxEnabled) {
+        const lightbox = gallery.querySelector('.lightbox');
+        const lightboxImage = lightbox?.querySelector('.lightbox-image') as HTMLImageElement;
+        const lightboxClose = lightbox?.querySelector('.lightbox-close');
+        const lightboxPrev = lightbox?.querySelector('.lightbox-prev');
+        const lightboxNext = lightbox?.querySelector('.lightbox-next');
+        const lightboxCounter = lightbox?.querySelector('.lightbox-counter .current');
+        const galleryItems = gallery.querySelectorAll('.gallery-item');
+        
+        // Open lightbox
+        galleryItems.forEach((item, index) => {
+          item.addEventListener('click', () => {
+            const img = item.querySelector('img');
+            if (img && lightbox && lightboxImage) {
+              lightboxImage.src = img.getAttribute('data-full-src') || img.src;
+              lightboxImage.alt = img.alt;
+              lightbox.classList.add('show');
+              currentSlide = index;
+              updateLightboxCounter();
+              document.body.style.overflow = 'hidden';
+            }
+          });
+        });
+        
+        // Close lightbox
+        lightboxClose?.addEventListener('click', closeLightbox);
+        lightbox?.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        
+        // Lightbox navigation
+        lightboxPrev?.addEventListener('click', () => navigateLightbox(-1));
+        lightboxNext?.addEventListener('click', () => navigateLightbox(1));
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+          if (!lightbox?.classList.contains('show')) return;
+          
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') navigateLightbox(-1);
+          if (e.key === 'ArrowRight') navigateLightbox(1);
+        });
+        
+        function closeLightbox() {
+          lightbox?.classList.remove('show');
+          document.body.style.overflow = '';
+        }
+        
+        function navigateLightbox(direction: number) {
+          const items = Array.from(galleryItems);
+          currentSlide = (currentSlide + direction + items.length) % items.length;
+          
+          const img = items[currentSlide].querySelector('img');
+          if (img && lightboxImage) {
+            lightboxImage.src = img.getAttribute('data-full-src') || img.src;
+            lightboxImage.alt = img.alt;
+            updateLightboxCounter();
+          }
+        }
+        
+        function updateLightboxCounter() {
+          if (lightboxCounter) {
+            lightboxCounter.textContent = (currentSlide + 1).toString();
+          }
+        }
+      }
+      
+      // Carousel functionality
+      if (layout === 'carousel' || layout === 'slideshow') {
+        const track = gallery.querySelector('.carousel-track') as HTMLElement;
+        const slides = gallery.querySelectorAll('.carousel-slide');
+        const prevBtn = gallery.querySelector('.carousel-prev');
+        const nextBtn = gallery.querySelector('.carousel-next');
+        const dots = gallery.querySelectorAll('.dot');
+        const thumbnails = gallery.querySelectorAll('.thumbnail');
+        
+        function updateCarousel() {
+          if (track) {
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+          }
+          
+          // Update dots
+          dots.forEach((dot, index) => {
+            if (index === currentSlide) {
+              dot.classList.add('bg-blue-600');
+              dot.classList.remove('bg-gray-300', 'dark:bg-gray-600');
+            } else {
+              dot.classList.remove('bg-blue-600');
+              dot.classList.add('bg-gray-300', 'dark:bg-gray-600');
+            }
+          });
+          
+          // Update thumbnails
+          thumbnails.forEach((thumb, index) => {
+            if (index === currentSlide) {
+              thumb.classList.add('border-blue-600');
+              thumb.classList.remove('border-transparent');
+            } else {
+              thumb.classList.remove('border-blue-600');
+              thumb.classList.add('border-transparent');
+            }
+          });
+        }
+        
+        function nextSlide() {
+          currentSlide = (currentSlide + 1) % slides.length;
+          updateCarousel();
+        }
+        
+        function prevSlide() {
+          currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+          updateCarousel();
+        }
+        
+        // Navigation buttons
+        nextBtn?.addEventListener('click', nextSlide);
+        prevBtn?.addEventListener('click', prevSlide);
+        
+        // Dot navigation
+        dots.forEach((dot, index) => {
+          dot.addEventListener('click', () => {
+            currentSlide = index;
+            updateCarousel();
+            resetAutoplay();
+          });
+        });
+        
+        // Thumbnail navigation
+        thumbnails.forEach((thumb, index) => {
+          thumb.addEventListener('click', () => {
+            currentSlide = index;
+            updateCarousel();
+            resetAutoplay();
+          });
+        });
+        
+        // Autoplay
+        function startAutoplay() {
+          if (autoplay) {
+            autoplayInterval = window.setInterval(nextSlide, autoplaySpeed);
+          }
+        }
+        
+        function stopAutoplay() {
+          if (autoplayInterval) {
+            clearInterval(autoplayInterval);
+            autoplayInterval = null;
+          }
+        }
+        
+        function resetAutoplay() {
+          stopAutoplay();
+          startAutoplay();
+        }
+        
+        // Pause autoplay on hover
+        gallery.addEventListener('mouseenter', stopAutoplay);
+        gallery.addEventListener('mouseleave', startAutoplay);
+        
+        // Initialize
+        updateCarousel();
+        startAutoplay();
+      }
+    });
+  });
+</script>

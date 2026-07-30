@@ -1,0 +1,160 @@
+---
+export interface Props {
+  block: {
+    _type: 'quoteBlock';
+    _key: string;
+    quote: string;
+    author?: string;
+    role?: string;
+    company?: string;
+    avatar?: {
+      asset: {
+        _id: string;
+        url: string;
+      };
+    };
+    style?: 'default' | 'highlighted' | 'bordered' | 'card' | 'minimal';
+    size?: 'small' | 'medium' | 'large';
+    alignment?: 'left' | 'center' | 'right';
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  quote, 
+  author, 
+  role, 
+  company, 
+  avatar, 
+  style = 'default', 
+  size = 'medium',
+  alignment = 'left' 
+} = block;
+
+// Style classes for different quote styles
+const quoteStyleClasses = {
+  default: {
+    container: 'border-l-4 border-blue-500 pl-6 py-4',
+    quote: 'text-gray-700 dark:text-gray-300 italic',
+    author: 'text-gray-600 dark:text-gray-400 mt-3',
+  },
+  highlighted: {
+    container: 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded-r-lg pl-6 py-4',
+    quote: 'text-gray-700 dark:text-gray-300 italic font-medium',
+    author: 'text-gray-600 dark:text-gray-400 mt-3',
+  },
+  bordered: {
+    container: 'border border-gray-200 dark:border-gray-700 rounded-lg p-6 bg-white dark:bg-gray-800',
+    quote: 'text-gray-700 dark:text-gray-300',
+    author: 'text-gray-600 dark:text-gray-400 mt-4',
+  },
+  card: {
+    container: 'bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow',
+    quote: 'text-gray-700 dark:text-gray-300',
+    author: 'text-gray-600 dark:text-gray-400 mt-4',
+  },
+  minimal: {
+    container: 'py-4',
+    quote: 'text-gray-700 dark:text-gray-300',
+    author: 'text-gray-500 dark:text-gray-500 mt-3 text-sm',
+  },
+};
+
+// Size classes
+const sizeClasses = {
+  small: 'text-base',
+  medium: 'text-lg',
+  large: 'text-xl',
+};
+
+// Alignment classes
+const alignmentClasses = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+
+const styleConfig = quoteStyleClasses[style] || quoteStyleClasses.default;
+const sizeClass = sizeClasses[size] || sizeClasses.medium;
+const alignmentClass = alignmentClasses[alignment] || alignmentClasses.left;
+---
+
+<div class={`quote-block my-6 ${styleConfig.container} ${alignmentClass}`}>
+  <!-- Quote Mark (for card style) -->
+  {style === 'card' && (
+    <svg 
+      class="absolute top-4 left-4 w-8 h-8 text-gray-300 dark:text-gray-600 opacity-50"
+      fill="currentColor" 
+      viewBox="0 0 24 24"
+    >
+      <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h4v10h-10z"/>
+    </svg>
+  )}
+
+  <!-- Quote Text -->
+  <blockquote class={`quote-text ${styleConfig.quote} ${sizeClass} leading-relaxed`}>
+    {style === 'default' && (
+      <span class="text-blue-500 text-2xl mr-2">"</span>
+    )}
+    {quote}
+    {style === 'default' && (
+      <span class="text-blue-500 text-2xl ml-1">"</span>
+    )}
+  </blockquote>
+
+  <!-- Author Information -->
+  {(author || role || company) && (
+    <div class={`quote-author ${styleConfig.author} flex items-center ${alignment === 'center' ? 'justify-center' : alignment === 'right' ? 'justify-end' : 'justify-start'}`}>
+      {avatar?.asset?.url && (
+        <img
+          src={avatar.asset.url}
+          alt={author || 'Quote author'}
+          class="w-10 h-10 rounded-full mr-3 object-cover"
+          loading="lazy"
+        />
+      )}
+      
+      <div class={alignment === 'center' ? 'text-center' : alignment === 'right' ? 'text-right' : 'text-left'}>
+        {author && (
+          <div class="font-medium text-gray-900 dark:text-gray-100">
+            {author}
+          </div>
+        )}
+        {(role || company) && (
+          <div class="text-sm">
+            {role && company ? `${role} at ${company}` : role || company}
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .quote-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .quote-text {
+    font-style: italic;
+    line-height: 1.6;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .quote-text {
+      font-size: 1rem !important;
+    }
+    
+    .quote-author {
+      flex-direction: column;
+      align-items: center !important;
+      text-align: center !important;
+    }
+    
+    .quote-author img {
+      margin-right: 0;
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

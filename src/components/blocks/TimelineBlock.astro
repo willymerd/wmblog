@@ -1,0 +1,395 @@
+---
+import { PortableText } from 'astro-portabletext';
+
+export interface Props {
+  block: {
+    _type: 'timelineBlock';
+    _key: string;
+    title?: string;
+    steps: {
+      title: string;
+      description?: any[];
+      date?: string;
+      icon?: string;
+      status?: 'completed' | 'current' | 'upcoming';
+      image?: {
+        asset: {
+          _id: string;
+          url: string;
+        };
+      };
+    }[];
+    orientation?: 'vertical' | 'horizontal';
+    style?: 'default' | 'minimal' | 'cards';
+    showConnectors?: boolean;
+    dateFormat?: 'full' | 'short' | 'relative';
+  };
+}
+
+const { block } = Astro.props;
+const { 
+  title,
+  steps,
+  orientation = 'vertical',
+  style = 'default',
+  showConnectors = true,
+  dateFormat = 'short'
+} = block;
+
+// Generate unique ID for this timeline instance
+const timelineId = `timeline-${Math.random().toString(36).substring(2, 9)}`;
+
+// Status colors
+const statusColors = {
+  completed: 'bg-green-500 border-green-500 text-white',
+  current: 'bg-blue-500 border-blue-500 text-white',
+  upcoming: 'bg-gray-300 dark:bg-gray-600 border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400',
+};
+
+// Style configurations
+const styleConfigs = {
+  default: {
+    container: 'relative',
+    step: 'relative flex items-start gap-4',
+    content: 'flex-1 pb-8',
+    connector: 'absolute left-4 top-8 w-0.5 h-full bg-gray-200 dark:bg-gray-700',
+  },
+  minimal: {
+    container: 'space-y-6',
+    step: 'flex items-start gap-3',
+    content: 'flex-1',
+    connector: 'hidden',
+  },
+  cards: {
+    container: 'space-y-4',
+    step: 'bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6',
+    content: 'flex-1',
+    connector: 'hidden',
+  },
+};
+
+const config = styleConfigs[style];
+
+// Format date function
+function formatDate(dateString?: string): string {
+  if (!dateString) return '';
+  
+  const date = new Date(dateString);
+  
+  switch (dateFormat) {
+    case 'full':
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    case 'short':
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        year: 'numeric'
+      });
+    case 'relative':
+      const now = new Date();
+      const diffTime = Math.abs(now.getTime() - date.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays === 0) return 'Today';
+      if (diffDays === 1) return date < now ? 'Yesterday' : 'Tomorrow';
+      if (diffDays < 7) return `${diffDays} days ${date < now ? 'ago' : 'from now'}`;
+      if (diffDays < 30) return `${Math.ceil(diffDays / 7)} weeks ${date < now ? 'ago' : 'from now'}`;
+      return `${Math.ceil(diffDays / 30)} months ${date < now ? 'ago' : 'from now'}`;
+    default:
+      return dateString;
+  }
+}
+---
+
+<div 
+  class={`timeline-block my-6 ${config.container}`}
+  data-timeline-id={timelineId}
+  data-orientation={orientation}
+  data-style={style}
+>
+  <!-- Timeline Title -->
+  {title && (
+    <div class="timeline-header mb-6">
+      <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+        {title}
+      </h3>
+    </div>
+  )}
+
+  <!-- Vertical Timeline -->
+  {orientation === 'vertical' && (
+    <div class={`timeline-vertical ${config.container}`}>
+      {steps.map((step, index) => (
+        <div class={`timeline-step ${config.step} ${index === steps.length - 1 ? 'pb-0' : ''}`}>
+          <!-- Step Indicator -->
+          <div class="timeline-indicator flex-shrink-0 relative z-10">
+            <div class={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${statusColors[step.status || 'upcoming']}`}>
+              {step.icon ? (
+                <span class="text-sm">{step.icon}</span>
+              ) : (
+                <span class="text-sm font-medium">{index + 1}</span>
+              )}
+            </div>
+            
+            <!-- Connector Line -->
+            {showConnectors && index < steps.length - 1 && style === 'default' && (
+              <div class="absolute top-8 left-1/2 w-0.5 h-16 bg-gray-200 dark:bg-gray-700 -translate-x-1/2"></div>
+            )}
+          </div>
+
+          <!-- Step Content -->
+          <div class={`timeline-content ${config.content}`}>
+            {style === 'cards' ? (
+              <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 ml-4">
+                <div class="flex items-start justify-between mb-3">
+                  <h4 class="font-semibold text-gray-900 dark:text-gray-100">
+                    {step.title}
+                  </h4>
+                  {step.date && (
+                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-4 flex-shrink-0">
+                      {formatDate(step.date)}
+                    </span>
+                  )}
+                </div>
+                
+                {step.image?.asset?.url && (
+                  <img
+                    src={step.image.asset.url}
+                    alt={step.title}
+                    class="w-full h-32 object-cover rounded-lg mb-3"
+                    loading="lazy"
+                  />
+                )}
+                
+                {step.description && (
+                  <div class="prose dark:prose-invert prose-sm max-w-none">
+                    <PortableText value={step.description} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div class="ml-4">
+                <div class="flex items-start justify-between mb-2">
+                  <h4 class="font-semibold text-gray-900 dark:text-gray-100">
+                    {step.title}
+                  </h4>
+                  {step.date && (
+                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-4 flex-shrink-0">
+                      {formatDate(step.date)}
+                    </span>
+                  )}
+                </div>
+                
+                {step.image?.asset?.url && (
+                  <img
+                    src={step.image.asset.url}
+                    alt={step.title}
+                    class="w-full max-w-md h-32 object-cover rounded-lg mb-3"
+                    loading="lazy"
+                  />
+                )}
+                
+                {step.description && (
+                  <div class="prose dark:prose-invert prose-sm max-w-none text-gray-600 dark:text-gray-400">
+                    <PortableText value={step.description} />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <!-- Horizontal Timeline -->
+  {orientation === 'horizontal' && (
+    <div class="timeline-horizontal overflow-x-auto pb-4">
+      <div class="flex gap-8 min-w-max">
+        {steps.map((step, index) => (
+          <div class="timeline-step flex flex-col items-center min-w-[200px] max-w-[250px]">
+            <!-- Step Indicator -->
+            <div class="timeline-indicator mb-4 relative">
+              <div class={`w-10 h-10 rounded-full border-2 flex items-center justify-center ${statusColors[step.status || 'upcoming']}`}>
+                {step.icon ? (
+                  <span class="text-base">{step.icon}</span>
+                ) : (
+                  <span class="text-sm font-medium">{index + 1}</span>
+                )}
+              </div>
+              
+              <!-- Connector Line -->
+              {showConnectors && index < steps.length - 1 && (
+                <div class="absolute top-1/2 left-10 w-8 h-0.5 bg-gray-200 dark:bg-gray-700 -translate-y-1/2"></div>
+              )}
+            </div>
+
+            <!-- Step Content -->
+            <div class="timeline-content text-center">
+              <h4 class="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                {step.title}
+              </h4>
+              
+              {step.date && (
+                <div class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                  {formatDate(step.date)}
+                </div>
+              )}
+              
+              {step.image?.asset?.url && (
+                <img
+                  src={step.image.asset.url}
+                  alt={step.title}
+                  class="w-full h-24 object-cover rounded-lg mb-3"
+                  loading="lazy"
+                />
+              )}
+              
+              {step.description && (
+                <div class="prose dark:prose-invert prose-sm max-w-none text-gray-600 dark:text-gray-400 text-left">
+                  <PortableText value={step.description} />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .timeline-block {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .timeline-indicator {
+    position: relative;
+  }
+  
+  .timeline-content {
+    flex: 1;
+  }
+  
+  /* Prose styling for timeline content */
+  .timeline-content .prose {
+    color: inherit;
+  }
+  
+  .timeline-content .prose p {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .timeline-content .prose ul,
+  .timeline-content .prose ol {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .timeline-content .prose h4,
+  .timeline-content .prose h5 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Horizontal timeline scrollbar */
+  .timeline-horizontal::-webkit-scrollbar {
+    height: 6px;
+  }
+  
+  .timeline-horizontal::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+  }
+  
+  .timeline-horizontal::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+  }
+  
+  .timeline-horizontal::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  
+  .dark .timeline-horizontal::-webkit-scrollbar-track {
+    background: #374151;
+  }
+  
+  .dark .timeline-horizontal::-webkit-scrollbar-thumb {
+    background: #6b7280;
+  }
+  
+  .dark .timeline-horizontal::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .timeline-horizontal .timeline-step {
+      min-width: 150px;
+      max-width: 180px;
+    }
+    
+    .timeline-vertical .timeline-step {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    
+    .timeline-vertical .timeline-content {
+      margin-left: 0;
+      margin-top: 1rem;
+    }
+  }
+</style>
+
+<script>
+  // Timeline functionality (for future enhancements)
+  document.addEventListener('DOMContentLoaded', () => {
+    const timelines = document.querySelectorAll('[data-timeline-id]');
+    
+    timelines.forEach(timeline => {
+      const orientation = timeline.getAttribute('data-orientation');
+      
+      // Add intersection observer for animations
+      const steps = timeline.querySelectorAll('.timeline-step');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-fade-in');
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+      
+      steps.forEach(step => {
+        observer.observe(step);
+      });
+    });
+  });
+</script>
+
+<style>
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+</style>

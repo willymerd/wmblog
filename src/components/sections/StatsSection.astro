@@ -1,0 +1,228 @@
+---
+export interface Stat {
+  value: number;
+  label: string;
+  suffix?: string;
+  prefix?: string;
+  description?: string;
+  icon?: string;
+}
+
+export interface Props {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  stats: Stat[];
+  columns?: 2 | 3 | 4;
+  style?: 'default' | 'cards' | 'minimal';
+  background?: 'white' | 'gray' | 'gradient' | 'blue';
+  animated?: boolean;
+}
+
+const {
+  title,
+  subtitle,
+  description,
+  stats = [],
+  columns = 4,
+  style = 'default',
+  background = 'blue',
+  animated = true,
+} = Astro.props;
+
+const backgroundClasses = {
+  white: 'bg-white dark:bg-gray-900',
+  gray: 'bg-gray-50 dark:bg-gray-800',
+  gradient: 'bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800',
+  blue: 'bg-blue-600 dark:bg-blue-800',
+};
+
+const columnClasses = {
+  2: 'grid-cols-1 md:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+};
+
+const textColorClasses = {
+  white: 'text-gray-900 dark:text-white',
+  gray: 'text-gray-900 dark:text-white',
+  gradient: 'text-gray-900 dark:text-white',
+  blue: 'text-white',
+};
+
+const formatNumber = (num: number): string => {
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M';
+  } else if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'K';
+  }
+  return num.toString();
+};
+---
+
+<section class={`py-16 lg:py-24 ${backgroundClasses[background]}`}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {/* Section Header */}
+    {(title || subtitle || description) && (
+      <div class="text-center mb-16">
+        {subtitle && (
+          <div class="mb-4">
+            <span class={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium ${
+              background === 'blue' 
+                ? 'bg-white/20 text-white' 
+                : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+            }`}>
+              {subtitle}
+            </span>
+          </div>
+        )}
+        
+        {title && (
+          <h2 class={`text-3xl md:text-4xl lg:text-5xl font-bold mb-4 ${textColorClasses[background]}`}>
+            <Fragment set:html={title} />
+          </h2>
+        )}
+        
+        {description && (
+          <p class={`text-xl max-w-3xl mx-auto ${
+            background === 'blue' 
+              ? 'text-blue-100' 
+              : 'text-gray-600 dark:text-gray-300'
+          }`}>
+            {description}
+          </p>
+        )}
+      </div>
+    )}
+    
+    {/* Stats Grid */}
+    <div class={`grid gap-8 ${columnClasses[columns]}`}>
+      {stats.map((stat, index) => (
+        <div 
+          class={`text-center ${
+            style === 'cards' 
+              ? `p-8 rounded-lg ${
+                  background === 'blue' 
+                    ? 'bg-white/10 backdrop-blur-sm' 
+                    : 'bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl transition-shadow'
+                }` 
+              : ''
+          }`}
+          key={index}
+        >
+          {/* Icon */}
+          {stat.icon && (
+            <div class="mb-4 flex justify-center">
+              <div class={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                background === 'blue' 
+                  ? 'bg-white/20' 
+                  : 'bg-blue-100 dark:bg-blue-900'
+              }`}>
+                {stat.icon.startsWith('<') ? (
+                  <Fragment set:html={stat.icon} />
+                ) : (
+                  <span class="text-2xl">{stat.icon}</span>
+                )}
+              </div>
+            </div>
+          )}
+          
+          {/* Value */}
+          <div class={`text-4xl md:text-5xl lg:text-6xl font-bold mb-2 ${textColorClasses[background]}`}>
+            <span 
+              class={animated ? 'counter' : ''}
+              data-target={stat.value}
+              data-prefix={stat.prefix || ''}
+              data-suffix={stat.suffix || ''}
+            >
+              {stat.prefix || ''}{animated ? '0' : formatNumber(stat.value)}{stat.suffix || ''}
+            </span>
+          </div>
+          
+          {/* Label */}
+          <div class={`text-lg md:text-xl font-semibold mb-2 ${
+            background === 'blue' 
+              ? 'text-blue-100' 
+              : style === 'cards' && background !== 'blue'
+                ? 'text-gray-900 dark:text-white'
+                : textColorClasses[background]
+          }`}>
+            {stat.label}
+          </div>
+          
+          {/* Description */}
+          {stat.description && (
+            <p class={`text-sm ${
+              background === 'blue' 
+                ? 'text-blue-200' 
+                : 'text-gray-600 dark:text-gray-300'
+            }`}>
+              {stat.description}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{animated && (
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const counters = document.querySelectorAll('.counter');
+      const observerOptions = {
+        threshold: 0.5,
+        rootMargin: '0px 0px -100px 0px'
+      };
+      
+      const animateCounter = (counter: Element) => {
+        const target = parseInt(counter.getAttribute('data-target') || '0');
+        const prefix = counter.getAttribute('data-prefix') || '';
+        const suffix = counter.getAttribute('data-suffix') || '';
+        const duration = 2000; // 2 seconds
+        const increment = target / (duration / 16); // 60fps
+        
+        let current = 0;
+        
+        const updateCounter = () => {
+          current += increment;
+          
+          if (current >= target) {
+            current = target;
+          }
+          
+          // Format the number
+          let displayValue: string;
+          if (current >= 1000000) {
+            displayValue = (current / 1000000).toFixed(1) + 'M';
+          } else if (current >= 1000) {
+            displayValue = (current / 1000).toFixed(1) + 'K';
+          } else {
+            displayValue = Math.floor(current).toString();
+          }
+          
+          counter.textContent = prefix + displayValue + suffix;
+          
+          if (current < target) {
+            requestAnimationFrame(updateCounter);
+          }
+        };
+        
+        updateCounter();
+      };
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+            entry.target.classList.add('animated');
+            animateCounter(entry.target);
+          }
+        });
+      }, observerOptions);
+      
+      counters.forEach((counter) => {
+        observer.observe(counter);
+      });
+    });
+  </script>
+)}

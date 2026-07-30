@@ -1,0 +1,269 @@
+/* Minimalist Sanity Studio Styles - Clean & Subtle */
+
+/* ===== MINIMALIST APPROACH ===== */
+
+/* Subtle card improvements - but exclude nested cards */
+[data-ui="Card"]:not([data-ui="ArrayOfObjectsItem"] [data-ui="Card"]):not([data-slate-editor] [data-ui="Card"]) {
+  border-radius: 6px !important;
+  border: 1px solid #f1f5f9 !important;
+  transition: border-color 0.2s ease !important;
+  background: #ffffff !important;
+  margin: 0.5rem !important;
+}
+
+[data-ui="Card"]:not([data-ui="ArrayOfObjectsItem"] [data-ui="Card"]):not([data-slate-editor] [data-ui="Card"]):hover {
+  border-color: #e2e8f0 !important;
+}
+
+/* Clean form field styling */
+[data-ui="FormField"] {
+  margin-bottom: 1.25rem !important;
+}
+
+/* Subtle input improvements */
+[data-ui="TextInput"],
+[data-ui="TextArea"] {
+  border-radius: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: border-color 0.2s ease !important;
+  background: #ffffff !important;
+}
+
+[data-ui="TextInput"]:focus,
+[data-ui="TextArea"]:focus {
+  border-color: #3b82f6 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Clean fieldset styling */
+[data-ui="Fieldset"] {
+  border: 1px solid #f1f5f9 !important;
+  border-radius: 8px !important;
+  padding: 1.25rem !important;
+  margin: 1rem 0 !important;
+  background: #fafbfc !important;
+}
+
+[data-ui="Fieldset"] > [data-ui="Text"]:first-child {
+  font-weight: 500 !important;
+  color: #475569 !important;
+  font-size: 15px !important;
+}
+
+/* Minimal button styling */
+[data-ui="Button"] {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  transition: all 0.15s ease !important;
+}
+
+[data-ui="Button"][data-tone="primary"] {
+  background: #3b82f6 !important;
+  border: 1px solid #3b82f6 !important;
+  color: white !important;
+}
+
+[data-ui="Button"][data-tone="primary"]:hover {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+/* ===== CLEAN CONTENT EDITING ===== */
+
+/* Subtle block styling - no heavy cards */
+[data-ui="ArrayOfObjectsItem"] {
+  border: 1px solid #f1f5f9 !important;
+  border-radius: 8px !important;
+  background: #fafbfc !important;
+  margin: 0.75rem 0 !important;
+  padding: 1rem !important;
+  transition: all 0.15s ease !important;
+}
+
+[data-ui="ArrayOfObjectsItem"]:hover {
+  border-color: #e2e8f0 !important;
+  background: #ffffff !important;
+}
+
+/* Clean drag handle */
+[data-ui="DragHandle"] {
+  color: #94a3b8 !important;
+  opacity: 0.7 !important;
+  transition: opacity 0.15s ease !important;
+}
+
+[data-ui="DragHandle"]:hover {
+  opacity: 1 !important;
+  color: #64748b !important;
+}
+
+/* IMPORTANT: Remove all styling from nested cards */
+[data-ui="ArrayOfObjectsItem"] [data-ui="Card"],
+[data-slate-editor] [data-ui="Card"],
+[data-ui="PortableTextBlock"] [data-ui="Card"] {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Clean portable text editor */
+[data-slate-editor] {
+  border-radius: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: border-color 0.2s ease !important;
+  background: #ffffff !important;
+}
+
+[data-slate-editor]:focus-within {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Remove borders from portable text content */
+[data-slate-editor] * {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Minimal toolbar styling */
+[data-ui="PortableTextToolbar"] {
+  background: #ffffff !important;
+  border: 1px solid #f1f5f9 !important;
+  border-radius: 6px !important;
+  padding: 0.5rem !important;
+}
+
+/* Clean select styling */
+[data-ui="Select"] {
+  border-radius: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: border-color 0.2s ease !important;
+}
+
+[data-ui="Select"]:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Subtle validation styling */
+[data-ui="ValidationList"] {
+  border-radius: 6px !important;
+  padding: 0.75rem !important;
+  margin: 0.5rem 0 !important;
+}
+
+[data-ui="ValidationList"][data-tone="critical"] {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #dc2626 !important;
+}
+
+[data-ui="ValidationList"][data-tone="caution"] {
+  background: #fffbeb !important;
+  border: 1px solid #fed7aa !important;
+  color: #d97706 !important;
+}
+
+/* Clean image upload */
+[data-ui="FileInputButton"] {
+  border: 1px dashed #cbd5e1 !important;
+  border-radius: 8px !important;
+  background: #fafbfc !important;
+  transition: all 0.15s ease !important;
+}
+
+[data-ui="FileInputButton"]:hover {
+  border-color: #94a3b8 !important;
+  background: #ffffff !important;
+}
+
+/* Minimal document actions */
+[data-ui="MenuButton"][data-testid="action-Publish"] {
+  background: #10b981 !important;
+  color: white !important;
+  border: 1px solid #10b981 !important;
+}
+
+[data-ui="MenuButton"][data-testid="action-Publish"]:hover {
+  background: #059669 !important;
+  border-color: #059669 !important;
+}
+
+/* Clean sidebar */
+[data-ui="SidebarPanel"] [data-ui="MenuItem"] {
+  border-radius: 6px !important;
+  margin: 0.25rem 0.5rem !important;
+  transition: background-color 0.15s ease !important;
+}
+
+[data-ui="SidebarPanel"] [data-ui="MenuItem"]:hover {
+  background: #f8fafc !important;
+}
+
+/* Subtle spacing improvements */
+[data-ui="Pane"] {
+  padding: 1rem !important;
+}
+
+[data-ui="DocumentPanel"] {
+  padding: 1rem !important;
+}
+
+/* Clean field descriptions */
+[data-ui="FormField"] [data-ui="Text"][data-muted] {
+  color: #64748b !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  [data-ui="Card"]:not([data-ui="ArrayOfObjectsItem"] [data-ui="Card"]):not([data-slate-editor] [data-ui="Card"]) {
+    margin: 0.25rem !important;
+    border-radius: 6px !important;
+  }
+  
+  [data-ui="Fieldset"] {
+    padding: 1rem !important;
+  }
+  
+  [data-ui="ArrayOfObjectsItem"] {
+    margin: 0.5rem 0 !important;
+    padding: 0.75rem !important;
+  }
+}
+
+/* Clean dark mode */
+@media (prefers-color-scheme: dark) {
+  [data-ui="Card"]:not([data-ui="ArrayOfObjectsItem"] [data-ui="Card"]):not([data-slate-editor] [data-ui="Card"]) {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  
+  [data-ui="TextInput"],
+  [data-ui="TextArea"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  
+  [data-ui="Fieldset"] {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  
+  [data-ui="ArrayOfObjectsItem"] {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  
+  [data-slate-editor] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+}
